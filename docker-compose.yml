@@ -1,12 +1,23 @@
 services:
   ipanema_web:
     build:
-      context: ./web
+      context: .
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: ${VITE_API_URL}
-        VITE_MEDIA_URL: ${VITE_MEDIA_URL}
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_MEDIA_URL: ${VITE_MEDIA_URL:-https://media.ipanemamensclub.rio}
     container_name: ipanema_web_prod
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8085:80"
+    networks:
+      - vortice_shared
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  vortice_shared:
+    external: true
+    name: ${VORTICE_NETWORK_NAME:-dev-imc_vortice_net}
