@@ -1,0 +1,488 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+import {
+  SPACE_IDS,
+  SPACE_TO_ACT_ID,
+  STAGE_ACTS,
+  STAGE_LOCAL_MEDIA,
+} from '../../config/stageActs';
+import { progressToVideoTime, resolveActiveAct } from '../../utils/stageLogic';
+import { useSiteData } from '../../hooks/useSiteQueries';
+import { useUiStore } from '../../store/useUiStore';
+import { pickLocalized, useCopy, useLocale } from '../../i18n/useTranslation';
+import { HeroScene } from '../../scenes/hero/HeroScene';
+import { LiveOccupancyCard } from '../../scenes/hero/LiveOccupancyCard';
+import { SpaceOverviewScene } from '../../scenes/spaces/SpaceOverviewScene';
+import { SpaceDetailScene } from '../../scenes/spaces/SpaceDetailScene';
+import { NewsFeedScene } from '../../scenes/news/NewsFeedScene';
+import { NewsArticleScene } from '../../scenes/news/NewsArticleScene';
+import { ContactHubScene } from '../../scenes/contact/ContactHubScene';
+import { LocationFooterScene } from '../../scenes/location/LocationFooterScene';
+import { VoucherClaimScene } from '../../scenes/vouchers/VoucherClaimScene';
+import { PricingScene } from '../../scenes/pricing/PricingScene';
+import { AuthScene } from '../../scenes/auth/AuthScene';
+import { AccountScene } from '../../scenes/account/AccountScene';
+import { STAGE_COPY } from './stageCopy';
+import { StageBackdrop } from './StageBackdrop';
+import { StageBottomBar } from './StageBottomBar';
+
+function ActBaseScene({ act, onOpenPost }) {
+  if (act.id === 'inicio') {
+    return <HeroScene act={act} isActive />;
+  }
+
+  switch (act.kind) {
+    case 'news':
+      return <NewsFeedScene act={act} isActive onOpenPost={onOpenPost} />;
+    case 'contact':
+      return <ContactHubScene act={act} isActive />;
+    case 'location':
+      return <LocationFooterScene act={act} isActive />;
+    default:
+      return <SpaceOverviewScene act={act} isActive />;
+  }
+}
+
+export function ScrollVideoStage({
+  stageRef,
+  isDesktopStage,
+  mobileActIndex,
+  activePostSlug,
+  onSelectChapter,
+  onActiveActChange,
+  onOpenPost,
+  onClosePost,
+}) {
+  const { locale } = useLocale();
+  const baseCopy = useCopy(STAGE_COPY);
+  const { data: siteData } = useSiteData();
+
+  const copy = useMemo(() => {
+    const spaces = Array.isArray(siteData?.spaces) ? siteData.spaces : [];
+    const dynamicChapterLabels = { ...baseCopy.chapterLabels };
+
+    spaces.forEach((space) => {
+      if (!space?.id || !SPACE_IDS.includes(space.id)) return;
+      const dynamicName = pickLocalized(space.shortName, locale, '').trim();
+      if (dynamicName) {
+        dynamicChapterLabels[space.id] = dynamicName;
+      }
+    });
+
+    return {
+      ...baseCopy,
+      chapterLabels: dynamicChapterLabels,
+    };
+  }, [baseCopy, siteData?.spaces, locale]);
+
+  const voucherViewOpen = useUiStore((state) => state.voucherViewOpen);
+  const closeVoucherView = useUiStore((state) => state.closeVoucherView);
+  const pricingViewOpen = useUiStore((state) => state.pricingViewOpen);
+  const closePricingView = useUiStore((state) => state.closePricingView);
+  const authViewOpen = useUiStore((state) => state.authViewOpen);
+  const closeAuthView = useUiStore((state) => state.closeAuthView);
+  const accountViewOpen = useUiStore((state) => state.accountViewOpen);
+  const closeAccountView = useUiStore((state) => state.closeAccountView);
+  const expandedSpaceId = useUiStore((state) => state.expandedSpaceId);
+  const closeSpaceDetail = useUiStore((state) => state.closeSpaceDetail);
+  const closeStageSubViews = useUiStore((state) => state.closeStageSubViews);
+  const mobileMenuOpen = useUiStore((state) => state.mobileMenuOpen);
+
+  const stageContentRef = useRef(null);
+  const autoTourRef = useRef(false);
+  const autoTourRafRef = useRef(null);
+  const durationRef = useRef(32);
+  const hasSubViewRef = useRef(false);
+
+  const [videoDuration, setVideoDuration] = useState(32);
+  const [isVideoReady, setIsVideoReady] = useState(false);
+  const [displayTime, setDisplayTime] = useState(0);
+  const [desktopActId, setDesktopActId] = useState(STAGE_ACTS[0].id);
+  const [isAutoTouring, setIsAutoTouring] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  const hasBlockingSubView = Boolean(
+    voucherViewOpen || pricingViewOpen || authViewOpen || accountViewOpen
+  );
+  const hasSubView = Boolean(
+    hasBlockingSubView || expandedSpaceId || activePostSlug
+  );
+  hasSubViewRef.current = hasSubView;
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ['start start', 'end end'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 30,
+    mass: 0.25,
+    restDelta: 0.0005,
+  });
+
+  const scrollCueOpacity = useTransform(smoothProgress, [0, 0.05], [1, 0]);
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (!isDesktopStage || hasSubViewRef.current) return;
+
+    const clamped = Math.max(0, Math.min(1, latest));
+    const nextAct = resolveActiveAct(clamped, STAGE_ACTS);
+    if (nextAct) {
+      setDesktopActId((prev) => (prev === nextAct.id ? prev : nextAct.id));
+    }
+
+    const nextSec = progressToVideoTime(clamped, durationRef.current);
+    setDisplayTime((prev) => (Math.abs(prev - nextSec) >= 0.25 ? nextSec : prev));
+  });
+
+  const activeAct = isDesktopStage
+    ? STAGE_ACTS.find((item) => item.id === desktopActId) ?? STAGE_ACTS[0]
+    : STAGE_ACTS[mobileActIndex] ?? STAGE_ACTS[0];
+
+  const activeIndex = STAGE_ACTS.findIndex((item) => item.id === activeAct.id);
+
+  useEffect(() => {
+    onActiveActChange?.(activeAct);
+  }, [activeAct, onActiveActChange]);
+
+  const stopAutoTour = useCallback(() => {
+    autoTourRef.current = false;
+    setIsAutoTouring(false);
+    if (autoTourRafRef.current !== null) {
+      window.cancelAnimationFrame(autoTourRafRef.current);
+      autoTourRafRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (hasSubView && autoTourRef.current) {
+      stopAutoTour();
+    }
+  }, [hasSubView, stopAutoTour]);
+
+  useEffect(() => {
+    if (!isDesktopStage || !hasSubView) return undefined;
+
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isDesktopStage, hasSubView]);
+
+  useEffect(() => {
+    if (!hasSubView || mobileMenuOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      if (authViewOpen) {
+        closeAuthView();
+        return;
+      }
+      if (accountViewOpen) {
+        closeAccountView();
+        return;
+      }
+      if (voucherViewOpen) {
+        closeVoucherView();
+        return;
+      }
+      if (pricingViewOpen) {
+        closePricingView();
+        return;
+      }
+      if (expandedSpaceId) {
+        closeSpaceDetail();
+        return;
+      }
+      if (activePostSlug) {
+        onClosePost?.();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    hasSubView,
+    mobileMenuOpen,
+    authViewOpen,
+    accountViewOpen,
+    voucherViewOpen,
+    pricingViewOpen,
+    expandedSpaceId,
+    activePostSlug,
+    closeAuthView,
+    closeAccountView,
+    closeVoucherView,
+    closePricingView,
+    closeSpaceDetail,
+    onClosePost,
+  ]);
+
+  const handleDurationChange = useCallback((duration) => {
+    durationRef.current = duration;
+    setVideoDuration(duration);
+  }, []);
+
+  const toggleAutoTour = useCallback(() => {
+    if (!isDesktopStage || hasSubView) return;
+    if (autoTourRef.current) {
+      stopAutoTour();
+      return;
+    }
+
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const maxScroll = Math.max(1, stage.offsetHeight - window.innerHeight);
+    if (window.scrollY >= maxScroll - 30) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    autoTourRef.current = true;
+    setIsAutoTouring(true);
+
+    let lastTs = performance.now();
+    const pixelsPerSecond = maxScroll / 26;
+
+    const step = (now) => {
+      if (!autoTourRef.current) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      const nextY = window.scrollY + pixelsPerSecond * dt;
+      if (nextY >= maxScroll) {
+        window.scrollTo({ top: maxScroll, behavior: 'instant' });
+        stopAutoTour();
+        return;
+      }
+
+      window.scrollTo({ top: nextY, behavior: 'instant' });
+      autoTourRafRef.current = window.requestAnimationFrame(step);
+    };
+
+    autoTourRafRef.current = window.requestAnimationFrame(step);
+  }, [hasSubView, isDesktopStage, stageRef, stopAutoTour]);
+
+  useEffect(() => {
+    const cancelOnInput = () => {
+      if (autoTourRef.current) stopAutoTour();
+    };
+    window.addEventListener('wheel', cancelOnInput, { passive: true });
+    window.addEventListener('touchstart', cancelOnInput, { passive: true });
+    return () => {
+      stopAutoTour();
+      window.removeEventListener('wheel', cancelOnInput);
+      window.removeEventListener('touchstart', cancelOnInput);
+    };
+  }, [stopAutoTour]);
+
+  const handleChapterPick = useCallback(
+    (act, index) => {
+      stopAutoTour();
+      document.body.style.overflow = '';
+      closeStageSubViews();
+      if (isDesktopStage) {
+        setDesktopActId(act.id);
+      }
+      onSelectChapter?.(act, index);
+    },
+    [closeStageSubViews, isDesktopStage, onSelectChapter, stopAutoTour]
+  );
+
+  const backdropActId = expandedSpaceId
+    ? SPACE_TO_ACT_ID[expandedSpaceId] || activeAct.id
+    : activePostSlug
+      ? 'novidades'
+      : activeAct.id;
+
+  const cmsBackdrops = siteData?.media?.actBackdrops ?? {};
+  const activeBackdrop =
+    cmsBackdrops[backdropActId] ||
+    STAGE_LOCAL_MEDIA.actBackdrops[backdropActId] ||
+    siteData?.media?.posterUrl ||
+    STAGE_LOCAL_MEDIA.posterUrl;
+
+  const posterUrl = siteData?.media?.posterUrl || STAGE_LOCAL_MEDIA.posterUrl;
+
+  const isContentHeavyView = hasSubView || activeAct.kind !== 'editorial';
+  const usesInternalPanelScroll = hasSubView || activeAct.kind === 'contact';
+  const mobileProgressRatio = (activeIndex + 1) / STAGE_ACTS.length;
+  const showLiveOccupancy = activeAct.id === 'inicio' && !hasSubView;
+
+  let activeViewKey = activeAct.id;
+  let activeViewContent = (
+    <ActBaseScene act={activeAct} onOpenPost={onOpenPost} />
+  );
+
+  if (authViewOpen) {
+    activeViewKey = 'auth-view';
+    activeViewContent = <AuthScene onClose={closeAuthView} />;
+  } else if (accountViewOpen) {
+    activeViewKey = 'account-view';
+    activeViewContent = <AccountScene onClose={closeAccountView} />;
+  } else if (voucherViewOpen) {
+    activeViewKey = 'voucher-claim';
+    activeViewContent = <VoucherClaimScene onClose={closeVoucherView} />;
+  } else if (pricingViewOpen) {
+    activeViewKey = 'pricing-view';
+    activeViewContent = <PricingScene onClose={closePricingView} />;
+  } else if (expandedSpaceId) {
+    activeViewKey = `space-detail-${expandedSpaceId}`;
+    activeViewContent = (
+      <SpaceDetailScene roomId={expandedSpaceId} onClose={closeSpaceDetail} />
+    );
+  } else if (activePostSlug) {
+    activeViewKey = `news-article-${activePostSlug}`;
+    activeViewContent = (
+      <NewsArticleScene
+        slug={activePostSlug}
+        onClose={onClosePost}
+        onSelectPost={onOpenPost}
+      />
+    );
+  }
+
+  useEffect(() => {
+    if (stageContentRef.current) {
+      stageContentRef.current.scrollTop = 0;
+    }
+  }, [activeViewKey]);
+
+  return (
+    <section
+      ref={stageRef}
+      aria-label={copy.stageAria}
+      className={
+        isDesktopStage
+          ? 'relative h-[680svh] w-full bg-emerald-canvas'
+          : 'relative h-dvh w-full overflow-hidden bg-emerald-canvas'
+      }
+    >
+      <div
+        className={
+          isDesktopStage
+            ? 'fixed inset-0 z-10 h-svh w-full overflow-hidden bg-emerald-canvas'
+            : 'relative z-10 h-full w-full overflow-hidden bg-emerald-canvas'
+        }
+      >
+        <StageBackdrop
+          smoothProgress={smoothProgress}
+          isDesktopStage={isDesktopStage}
+          prefersReducedMotion={prefersReducedMotion}
+          videoUrl={STAGE_LOCAL_MEDIA.videoUrl}
+          posterUrl={posterUrl}
+          activeBackdrop={activeBackdrop}
+          backdropAlt={copy.backdropAlt}
+          hasSubView={hasSubView}
+          isContentHeavyView={isContentHeavyView}
+          onDurationChange={handleDurationChange}
+          onVideoReadyChange={setIsVideoReady}
+        />
+
+        <div className="pointer-events-none absolute left-0 top-[calc(4.5rem+env(safe-area-inset-top,0px))] z-25 sm:top-[calc(5.5rem+env(safe-area-inset-top,0px))] lg:top-[calc(6rem+env(safe-area-inset-top,0px))]">
+          <AnimatePresence>
+            {showLiveOccupancy && (
+              <motion.div
+                key="live-occupancy-dock"
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -12 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0.12 : 0.28,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
+                <LiveOccupancyCard />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div
+          className="relative z-20 mx-auto flex h-full w-full max-w-350 flex-col px-4 sm:px-6 lg:px-12"
+          style={{
+            paddingTop: 'calc(4.75rem + env(safe-area-inset-top, 0px))',
+            paddingBottom: 'calc(4.75rem + env(safe-area-inset-bottom, 0px))',
+          }}
+        >
+          <div
+            ref={stageContentRef}
+            className={`no-scrollbar flex-1 min-h-0 py-2 lg:py-4 ${
+              usesInternalPanelScroll
+                ? 'overflow-hidden'
+                : 'overflow-y-auto overscroll-contain lg:overflow-visible'
+            }`}
+          >
+            <motion.div
+              key={activeViewKey}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={{
+                duration: prefersReducedMotion ? 0.12 : 0.22,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className={`flex w-full flex-col ${
+                usesInternalPanelScroll ? 'h-full' : 'min-h-full lg:h-full'
+              }`}
+            >
+              {activeViewContent}
+            </motion.div>
+          </div>
+        </div>
+
+        {isDesktopStage && !hasSubView && (
+          <motion.div
+            style={{ opacity: scrollCueOpacity }}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-8 bottom-24 z-20 hidden flex-col items-center gap-2 lg:flex"
+          >
+            <span className="text-[10px] tracking-[0.26em] text-gold-soft/90 uppercase">
+              {copy.scrollCue}
+            </span>
+            <motion.div
+              animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <ChevronDown className="h-4 w-4 text-gold-soft" />
+            </motion.div>
+          </motion.div>
+        )}
+
+        <StageBottomBar
+          copy={copy}
+          isDesktopStage={isDesktopStage}
+          prefersReducedMotion={prefersReducedMotion}
+          smoothProgress={smoothProgress}
+          mobileProgressRatio={mobileProgressRatio}
+          activeAct={activeAct}
+          activeIndex={activeIndex}
+          hasBlockingSubView={hasBlockingSubView}
+          hasSubView={hasSubView}
+          isVideoReady={isVideoReady}
+          displayTime={displayTime}
+          videoDuration={videoDuration}
+          isAutoTouring={isAutoTouring}
+          onSelectChapter={handleChapterPick}
+          onToggleAutoTour={toggleAutoTour}
+        />
+      </div>
+    </section>
+  );
+}

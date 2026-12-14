@@ -1,0 +1,60 @@
+import axios from 'axios';
+import { readStoredLocale, readStoredToken } from '../utils/sessionStorage';
+
+let onUnauthorizedCallback = null;
+
+export function setApiUnauthorizedHandler(handler) {
+  onUnauthorizedCallback = typeof handler === 'function' ? handler : null;
+}
+
+export const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  timeout: 15000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+apiClient.interceptors.request.use((config) => {
+  const token = readStoredToken();
+  const locale = readStoredLocale();
+
+  config.headers = config.headers ?? {};
+  config.headers['Accept-Language'] = locale;
+
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status ?? 0;
+    const responseData = error?.response?.data ?? {};
+    const requestUrl = String(error?.config?.url || '');
+
+    if (
+      status === 401 &&
+      onUnauthorizedCallback &&
+      !requestUrl.includes('/client-auth/login') &&
+      !requestUrl.includes('/client-auth/register')
+    ) {
+      onUnauthorizedCallback();
+    }
+
+    const message =
+      responseData.message ||
+      responseData.error ||
+      'Não foi possível conectar ao servidor no momento. Tente novamente em instantes.';
+
+    const normalizedError = new Error(message);
+    normalizedError.status = status;
+    normalizedError.code = responseData.code || null;
+    normalizedError.details = responseData.details || null;
+
+    return Promise.reject(normalizedError);
+  }
+);
