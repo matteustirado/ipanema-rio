@@ -7,8 +7,14 @@ export function setApiUnauthorizedHandler(handler) {
   onUnauthorizedCallback = typeof handler === 'function' ? handler : null;
 }
 
+function resolveApiBaseUrl() {
+  const raw = String(import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+  if (raw) return raw;
+  return import.meta.env.DEV ? 'http://localhost:3000' : '/api';
+}
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  baseURL: resolveApiBaseUrl(),
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
@@ -24,6 +30,28 @@ apiClient.interceptors.request.use((config) => {
 
   if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    if (typeof config.headers.delete === 'function') {
+      config.headers.delete('Content-Type');
+    } else {
+      delete config.headers['Content-Type'];
+    }
+  }
+
+  const base = String(config.baseURL || '').replace(/\/+$/, '');
+  const url = String(config.url || '');
+
+  if (base.endsWith('/api') && (url === '/api' || url.startsWith('/api/'))) {
+    config.url = url.slice(4) || '/';
+  } else if (
+    !base.endsWith('/api') &&
+    url.startsWith('/') &&
+    !url.startsWith('/api/') &&
+    url !== '/api'
+  ) {
+    config.url = `/api${url}`;
   }
 
   return config;
