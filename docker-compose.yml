@@ -1,7 +1,7 @@
 services:
   ipanema_web:
     build:
-      context: .
+      context: ./web
       dockerfile: Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-/api}
