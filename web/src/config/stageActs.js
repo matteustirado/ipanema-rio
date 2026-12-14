@@ -1,3 +1,10 @@
+const MEDIA_BASE = String(import.meta.env.VITE_MEDIA_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+
+const resolveSiteAsset = (path) =>
+  MEDIA_BASE ? `${MEDIA_BASE}/site${path}` : `/assets${path}`;
+
 export const STAGE_ACTS = [
   {
     id: 'inicio',
@@ -82,16 +89,18 @@ export const SPACE_TO_ACT_ID = {
   drinks: 'drinks',
 };
 
+const defaultPosterUrl = resolveSiteAsset('/wallpaper/age-gate-bg.webp');
+
 export const STAGE_LOCAL_MEDIA = {
-  videoUrl: '/assets/video/stage-tour.mp4',
-  posterUrl: '/assets/wallpaper/age-gate-bg.webp',
+  videoUrl: resolveSiteAsset('/video/stage-tour.mp4'),
+  posterUrl: defaultPosterUrl,
   actBackdrops: {
-    inicio: '/assets/wallpaper/age-gate-bg.webp',
-    'space-1': '/assets/wallpaper/age-gate-bg.webp',
-    'space-2': '/assets/wallpaper/age-gate-bg.webp',
-    drinks: '/assets/wallpaper/age-gate-bg.webp',
-    novidades: '/assets/wallpaper/age-gate-bg.webp',
-    contato: '/assets/wallpaper/age-gate-bg.webp',
-    'como-chegar': '/assets/wallpaper/age-gate-bg.webp',
+    inicio: defaultPosterUrl,
+    'space-1': defaultPosterUrl,
+    'space-2': defaultPosterUrl,
+    drinks: defaultPosterUrl,
+    novidades: defaultPosterUrl,
+    contato: defaultPosterUrl,
+    'como-chegar': defaultPosterUrl,
   },
 };

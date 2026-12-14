@@ -1,5 +1,12 @@
+const MEDIA_BASE = String(import.meta.env.VITE_MEDIA_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+
 export const REDIRECT_UNDERAGE_URL = 'https://www.google.com';
-export const AGE_GATE_WALLPAPER = '/assets/wallpaper/age-gate-bg.webp';
+
+export const AGE_GATE_WALLPAPER = MEDIA_BASE
+  ? `${MEDIA_BASE}/site/wallpaper/age-gate-bg.webp`
+  : '/assets/wallpaper/age-gate-bg.webp';
 
 export const AGE_GATE_COPY = {
   pt: {
