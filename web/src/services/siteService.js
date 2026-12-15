@@ -21,7 +21,16 @@ export const siteService = {
       params: { category, page, limit },
       signal,
     });
-    return data;
+    const list = Array.isArray(data?.items)
+      ? data.items
+      : Array.isArray(data?.posts)
+        ? data.posts
+        : [];
+    return {
+      ...data,
+      items: list,
+      posts: list,
+    };
   },
 
   async fetchNewsBySlug(slug, { signal } = {}) {

@@ -183,7 +183,7 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
             <img
               src="/icons/logo-wordmark.png"
               alt="Ipanema Men's Club"
-              className="h-9 sm:h-10 lg:h-12 w-auto max-w-[160px] sm:max-w-[200px] lg:max-w-[240px] object-contain"
+              className="h-9 sm:h-10 lg:h-12 w-auto max-w-40 sm:max-w-50 lg:max-w-60 object-contain"
             />
           </button>
 
