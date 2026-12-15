@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LogIn, Menu, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, LogIn, Menu, User, X } from 'lucide-react';
 import { SPACE_IDS } from '../../config/stageActs';
 import { useSiteData } from '../../hooks/useSiteQueries';
 import { useUiStore } from '../../store/useUiStore';
@@ -23,6 +23,7 @@ const TOP_NAV_EXTRA_COPY = {
     loginLabel: 'Login',
     loginAria: 'Acessar sua conta ou criar cadastro',
     accountAria: 'Abrir Minha Conta',
+    myAccountLabel: 'Minha Conta',
     rights: (year) => `© ${year} Ipanema Men’s Club. Todos os direitos reservados.`,
     developedPrefix: 'Desenvolvido por',
   },
@@ -30,6 +31,7 @@ const TOP_NAV_EXTRA_COPY = {
     loginLabel: 'Login',
     loginAria: 'Sign in or create an account',
     accountAria: 'Open My Account',
+    myAccountLabel: 'My Account',
     rights: (year) => `© ${year} Ipanema Men’s Club. All rights reserved.`,
     developedPrefix: 'Developed by',
   },
@@ -37,6 +39,7 @@ const TOP_NAV_EXTRA_COPY = {
     loginLabel: 'Login',
     loginAria: 'Iniciar sesión o crear cuenta',
     accountAria: 'Abrir Mi Cuenta',
+    myAccountLabel: 'Mi Cuenta',
     rights: (year) => `© ${year} Ipanema Men’s Club. Todos los derechos reservados.`,
     developedPrefix: 'Desarrollado por',
   },
@@ -155,6 +158,7 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
         ? 'precos'
         : activeSection;
 
+  const isLoggedIn = Boolean(isAuthenticated && user);
   const firstName = user ? getFirstName(user.fullName, user.username) : '';
   const initials = user ? getUserInitials(user.fullName, user.username) : '';
 
@@ -217,53 +221,90 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {isAuthenticated && user ? (
-              !accountViewOpen && (
+            {isLoggedIn ? (
+              <>
                 <button
                   type="button"
-                  onClick={handleOpenAccount}
-                  aria-label={extraCopy.accountAria}
-                  className="group inline-flex h-10 max-w-40 items-center gap-2 px-1 text-left sm:h-10.5 sm:max-w-48 sm:gap-2.5 cursor-pointer"
+                  onClick={toggleMobileMenu}
+                  aria-label={mobileMenuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
+                  aria-expanded={mobileMenuOpen}
+                  className={`group inline-flex h-10 max-w-44 items-center gap-2 border px-2 text-left transition-colors sm:h-10.5 sm:max-w-52 sm:gap-2.5 sm:px-2.5 lg:hidden cursor-pointer ${
+                    mobileMenuOpen
+                      ? 'border-gold-accent/65 bg-[#0F241C]/90'
+                      : 'border-alabaster/16 bg-emerald-deep/70 hover:border-gold-accent/55'
+                  }`}
                 >
                   {user.avatarUrl ? (
                     <img
                       src={user.avatarUrl}
                       alt={firstName}
-                      className="h-8 w-8 shrink-0 rounded-full border border-gold-accent/55 object-cover transition-colors group-hover:border-gold-soft"
+                      className="h-7 w-7 shrink-0 rounded-full border border-gold-accent/55 object-cover sm:h-8 sm:w-8"
                     />
                   ) : (
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-accent/50 bg-[#152E24]/85 text-[10.5px] font-semibold tracking-wider text-gold-soft transition-colors group-hover:border-gold-soft">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold-accent/50 bg-[#152E24]/85 text-[10px] font-semibold tracking-wider text-gold-soft sm:h-8 sm:w-8 sm:text-[10.5px]">
                       {initials}
                     </span>
                   )}
-                  <span className="truncate text-xs font-medium text-alabaster-bright transition-colors group-hover:text-gold-soft sm:text-[13px]">
+                  <span className="truncate text-xs font-medium text-alabaster-bright sm:text-[13px]">
                     {firstName}
                   </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 text-gold-soft/85 transition-transform duration-200 ${
+                      mobileMenuOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
                 </button>
-              )
+
+                {!accountViewOpen && (
+                  <button
+                    type="button"
+                    onClick={handleOpenAccount}
+                    aria-label={extraCopy.accountAria}
+                    className="group hidden h-10.5 max-w-48 items-center gap-2.5 px-1 text-left lg:inline-flex cursor-pointer"
+                  >
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt={firstName}
+                        className="h-8 w-8 shrink-0 rounded-full border border-gold-accent/55 object-cover transition-colors group-hover:border-gold-soft"
+                      />
+                    ) : (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-accent/50 bg-[#152E24]/85 text-[10.5px] font-semibold tracking-wider text-gold-soft transition-colors group-hover:border-gold-soft">
+                        {initials}
+                      </span>
+                    )}
+                    <span className="truncate text-[13px] font-medium text-alabaster-bright transition-colors group-hover:text-gold-soft">
+                      {firstName}
+                    </span>
+                  </button>
+                )}
+              </>
             ) : (
-              !authViewOpen && (
+              <>
+                {!authViewOpen && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLogin}
+                    aria-label={extraCopy.loginAria}
+                    className="btn-gold h-10 min-h-0 px-3 py-0 text-[10.5px] tracking-[0.11em] whitespace-nowrap sm:h-10.5 sm:px-4.5 sm:text-[11px] sm:tracking-[0.13em]"
+                  >
+                    <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{extraCopy.loginLabel}</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={handleOpenLogin}
-                  aria-label={extraCopy.loginAria}
-                  className="btn-gold h-10 min-h-0 px-3 py-0 text-[10.5px] tracking-[0.11em] whitespace-nowrap sm:h-10.5 sm:px-4.5 sm:text-[11px] sm:tracking-[0.13em]"
+                  onClick={toggleMobileMenu}
+                  aria-label={mobileMenuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
+                  aria-expanded={mobileMenuOpen}
+                  className="flex h-10 w-10 items-center justify-center border border-alabaster/18 bg-emerald-deep/75 text-alabaster-bright transition-colors hover:border-gold-accent sm:h-11 sm:w-11 lg:hidden cursor-pointer"
                 >
-                  <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{extraCopy.loginLabel}</span>
+                  {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                 </button>
-              )
+              </>
             )}
-
-            <button
-              type="button"
-              onClick={toggleMobileMenu}
-              aria-label={mobileMenuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
-              aria-expanded={mobileMenuOpen}
-              className="flex h-10 w-10 items-center justify-center border border-alabaster/18 bg-emerald-deep/75 text-alabaster-bright transition-colors hover:border-gold-accent sm:h-11 sm:w-11 lg:hidden cursor-pointer"
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
 
             <LanguageSwitcher />
           </div>
@@ -327,6 +368,41 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
                   );
                 })}
               </div>
+
+              {isLoggedIn && (
+                <div className="mx-auto mt-3.5 max-w-350">
+                  <button
+                    type="button"
+                    onClick={handleOpenAccount}
+                    aria-current={accountViewOpen ? 'page' : undefined}
+                    className={`flex min-h-14 w-full items-center justify-between gap-3 border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                      accountViewOpen
+                        ? 'border-gold-soft bg-gold-accent/20 text-alabaster-bright'
+                        : 'border-gold-accent/45 bg-gold-accent/10 text-alabaster-bright hover:border-gold-soft hover:bg-gold-accent/16'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold-accent/55 bg-[#152E24]/90 text-gold-soft">
+                        <User className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="flex min-w-0 flex-col">
+                        <span className="text-sm font-semibold tracking-[0.04em] text-gold-soft">
+                          {extraCopy.myAccountLabel}
+                        </span>
+                        {user.username && (
+                          <span className="truncate text-[11px] text-[#C8C1B4]">
+                            @{user.username}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-gold-soft"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              )}
 
               <div className="mx-auto mt-4 flex max-w-350 flex-col gap-1 border-t border-alabaster/10 px-1 pt-3.5 text-[10px] leading-relaxed tracking-[0.04em] text-[#7A756B]">
                 <p>{extraCopy.rights(currentYear)}</p>
