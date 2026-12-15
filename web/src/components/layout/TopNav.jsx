@@ -171,9 +171,20 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
           <button
             type="button"
             onClick={() => handleNavClick('inicio')}
-            className="flex min-h-11 items-center font-editorial text-sm tracking-[0.16em] text-alabaster-bright transition-colors hover:text-gold-soft whitespace-nowrap shrink-0 cursor-pointer sm:text-lg sm:tracking-[0.22em]"
+            aria-label="Ipanema Men's Club"
+            className="flex min-h-11 items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer transition-opacity hover:opacity-90"
           >
-            IPANEMA
+            <img
+              src="/icons/icon-192.png"
+              alt=""
+              aria-hidden="true"
+              className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 object-contain"
+            />
+            <img
+              src="/icons/logo-wordmark.png"
+              alt="Ipanema Men's Club"
+              className="h-6 sm:h-7 w-auto object-contain"
+            />
           </button>
 
           <nav
