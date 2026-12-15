@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { AgeGateOverlay } from './components/gates/AgeGateOverlay';
 import { useAuthStore } from './store/useAuthStore';
+import { usePublicEvents } from './hooks/usePublicEvents';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -12,6 +13,8 @@ export default function App() {
 
   const [activeSection, setActiveSection] = useState('inicio');
   const [navRequest, setNavRequest] = useState(null);
+
+  usePublicEvents();
 
   useEffect(() => {
     useAuthStore.getState().hydrateSession();

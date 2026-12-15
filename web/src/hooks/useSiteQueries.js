@@ -6,9 +6,9 @@ export function useSiteData() {
   return useQuery({
     queryKey: ['public-site-data'],
     queryFn: ({ signal }) => siteService.fetchSiteData({ signal }),
-    staleTime: 1000 * 60 * 10,
+    staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
     placeholderData: keepPreviousData,
   });
 }
@@ -29,8 +29,8 @@ export function useNewsList(params) {
   return useQuery({
     queryKey: ['public-news-list', params],
     queryFn: ({ signal }) => siteService.fetchNewsList({ ...params, signal }),
-    staleTime: 1000 * 60 * 5,
-    refetchOnWindowFocus: false,
+    staleTime: 1000 * 60 * 2,
+    refetchOnWindowFocus: true,
     placeholderData: keepPreviousData,
   });
 }
@@ -40,8 +40,9 @@ export function useNewsDetail(slug) {
     queryKey: ['public-news-detail', slug],
     queryFn: ({ signal }) => siteService.fetchNewsBySlug(slug, { signal }),
     enabled: Boolean(slug),
-    staleTime: 1000 * 60 * 10,
-    refetchOnWindowFocus: false,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: true,
+    placeholderData: keepPreviousData,
   });
 }
 
