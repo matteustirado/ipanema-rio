@@ -167,23 +167,23 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
             : 'bg-linear-to-b from-emerald-canvas/92 via-emerald-canvas/55 to-transparent backdrop-blur-xs'
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-350 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:h-18 lg:gap-6 lg:px-12">
+        <div className="mx-auto flex h-16 max-w-350 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:h-20 lg:gap-6 lg:px-12">
           <button
             type="button"
             onClick={() => handleNavClick('inicio')}
             aria-label="Ipanema Men's Club"
-            className="flex min-h-11 items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer transition-opacity hover:opacity-90"
+            className="flex min-h-12 items-center gap-2.5 sm:gap-3 shrink-0 cursor-pointer transition-opacity hover:opacity-90"
           >
             <img
               src="/icons/icon-192.png"
               alt=""
               aria-hidden="true"
-              className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 object-contain"
+              className="h-9 w-9 sm:h-10 sm:w-10 lg:h-12 lg:w-12 shrink-0 object-contain"
             />
             <img
               src="/icons/logo-wordmark.png"
               alt="Ipanema Men's Club"
-              className="h-6 sm:h-7 w-auto object-contain"
+              className="h-9 sm:h-10 lg:h-12 w-auto max-w-[160px] sm:max-w-[200px] lg:max-w-[240px] object-contain"
             />
           </button>
 
