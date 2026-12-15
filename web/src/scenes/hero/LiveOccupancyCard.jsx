@@ -3,7 +3,7 @@ import { useOccupancy } from '../../hooks/useSiteQueries';
 import { useI18n } from '../../i18n/translations';
 import { formatIsoToRioTime } from '../../utils/rioTime';
 
-const MIN_VISIBLE_OCCUPANCY = 10;
+const DEFAULT_MIN_VISIBLE_OCCUPANCY = 10;
 
 export function LiveOccupancyCard() {
   const { data: occupancy } = useOccupancy();
@@ -19,7 +19,12 @@ export function LiveOccupancyCard() {
   }
 
   const count = Math.floor(occupancy.count);
-  if (count < MIN_VISIBLE_OCCUPANCY) {
+  const minThreshold = Number.isFinite(occupancy.minThreshold)
+    ? Math.max(0, Math.floor(occupancy.minThreshold))
+    : DEFAULT_MIN_VISIBLE_OCCUPANCY;
+  const forceShow = Boolean(occupancy.forceShow);
+
+  if (!forceShow && count < minThreshold) {
     return null;
   }
 

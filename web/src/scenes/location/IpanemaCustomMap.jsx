@@ -18,6 +18,7 @@ export function IpanemaCustomMap({
   fullAddress = '',
   holidays = [],
   isActive = true,
+  mapVariant = 'auto',
 }) {
   const [selectedId, setSelectedId] = useState('club');
 
@@ -36,12 +37,26 @@ export function IpanemaCustomMap({
     [rioClock, holidays, locale]
   );
 
-  const isDaytime =
+  const autoIsDaytime =
     typeof weather?.isDaytime === 'boolean'
       ? weather.isDaytime
       : schedule.isDaytime;
-  const isRainy = Boolean(weather?.isRainy);
-  const isCold = Boolean(weather?.isCold);
+  const autoIsRainy = Boolean(weather?.isRainy);
+  const autoIsCold = Boolean(weather?.isCold);
+
+  const variant = String(mapVariant || 'auto').trim();
+  const isDaytime =
+    variant === 'auto'
+      ? autoIsDaytime
+      : variant.startsWith('day-');
+  const isRainy =
+    variant === 'auto'
+      ? autoIsRainy
+      : variant.endsWith('-rain');
+  const isCold =
+    variant === 'auto'
+      ? autoIsCold
+      : variant.endsWith('-cold');
 
   const modeId = isDaytime
     ? isRainy

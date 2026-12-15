@@ -60,6 +60,7 @@ export function LocationFooterScene({ isActive = true }) {
       adultNotice: pickLocalized(cms.adultNotice, locale, copy.adultNotice),
       mapsUrl: sanitizeNavUrl(cms.mapsUrl, DEFAULT_MAPS_URL),
       wazeUrl: sanitizeNavUrl(cms.wazeUrl, DEFAULT_WAZE_URL),
+      mapVariant: String(cms.mapVariant || 'auto').trim(),
     };
   }, [data?.location, data?.venue, locale, copy]);
 
@@ -172,6 +173,7 @@ export function LocationFooterScene({ isActive = true }) {
             fullAddress={locationData.addressValue}
             holidays={holidays}
             isActive={isActive}
+            mapVariant={locationData.mapVariant}
           />
         </div>
       </div>
