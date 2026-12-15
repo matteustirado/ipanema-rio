@@ -372,8 +372,8 @@ export function AccountProfileTab({ user, initials, locale, copy, onLogout }) {
       </form>
 
       <section className="space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="inline-flex items-center gap-1.5 text-[10.5px] font-medium tracking-[0.18em] text-gold-accent uppercase">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="hidden items-center gap-1.5 text-[10.5px] font-medium tracking-[0.18em] text-gold-accent uppercase lg:inline-flex">
             <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{copy.profile.passwordSection}</span>
           </p>
@@ -386,11 +386,28 @@ export function AccountProfileTab({ user, initials, locale, copy, onLogout }) {
               setPasswordFeedback('');
               passwordForm.reset();
             }}
-            className="text-[11px] font-medium tracking-widest text-gold-soft uppercase underline decoration-gold-accent/60 underline-offset-2 hover:text-alabaster-bright cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] text-gold-soft uppercase transition-colors hover:text-alabaster-bright cursor-pointer lg:text-[11px] lg:tracking-widest lg:underline lg:decoration-gold-accent/60 lg:underline-offset-2"
           >
-            {passwordSectionOpen
-              ? copy.profile.passwordToggleClose
-              : copy.profile.passwordToggleOpen}
+            <KeyRound className="h-3.5 w-3.5 shrink-0 lg:hidden" aria-hidden="true" />
+            <span className="lg:hidden">
+              {passwordSectionOpen
+                ? copy.profile.passwordToggleClose
+                : copy.profile.passwordSection}
+            </span>
+            <span className="hidden lg:inline">
+              {passwordSectionOpen
+                ? copy.profile.passwordToggleClose
+                : copy.profile.passwordToggleOpen}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] text-danger-soft uppercase transition-colors hover:text-alabaster-bright cursor-pointer lg:hidden"
+          >
+            <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{copy.logoutBtn}</span>
           </button>
         </div>
 
@@ -557,17 +574,6 @@ export function AccountProfileTab({ user, initials, locale, copy, onLogout }) {
         )}
       </section>
 
-      <div className="border-t border-alabaster/10 pt-4 lg:hidden">
-        <button
-          type="button"
-          onClick={onLogout}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.12em] text-danger-soft uppercase cursor-pointer"
-        >
-          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{copy.logoutBtn}</span>
-        </button>
-      </div>
-
       {pendingAvatarFile && (
         <AvatarCropModal
           file={pendingAvatarFile}
@@ -579,3 +585,4 @@ export function AccountProfileTab({ user, initials, locale, copy, onLogout }) {
     </div>
   );
 }
+  

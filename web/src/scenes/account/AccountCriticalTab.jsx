@@ -88,106 +88,119 @@ export function AccountCriticalTab({ user, locale, copy, onAccountDeleted }) {
         ))}
       </dl>
 
-      <section className="space-y-3 border border-danger-soft/25 bg-[#2A1412]/28 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="inline-flex items-center gap-1.5 text-[10.5px] font-medium tracking-[0.18em] text-danger-soft uppercase">
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{copy.critical.deleteSectionTitle}</span>
-          </p>
-
+      <section>
+        {!deleteOpen ? (
           <button
             type="button"
             onClick={() => {
-              setDeleteOpen((prev) => !prev);
+              setDeleteOpen(true);
               setDeleteError('');
               reset();
             }}
-            className="text-[11px] font-medium tracking-widest text-danger-soft uppercase underline decoration-danger-soft/55 underline-offset-2 hover:text-alabaster-bright cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] text-danger-soft uppercase transition-colors hover:text-alabaster-bright cursor-pointer"
           >
-            {deleteOpen
-              ? copy.critical.deleteToggleClose
-              : copy.critical.deleteToggleOpen}
+            <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{copy.critical.deleteToggleOpen}</span>
           </button>
-        </div>
+        ) : (
+          <div className="space-y-3 border border-danger-soft/25 bg-[#2A1412]/28 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="inline-flex items-center gap-1.5 text-[10.5px] font-medium tracking-[0.18em] text-danger-soft uppercase">
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{copy.critical.deleteToggleOpen}</span>
+              </p>
 
-        <p className="text-xs leading-relaxed text-[#C8C1B4]">
-          {copy.critical.deleteSectionNote}
-        </p>
-
-        {deleteOpen && (
-          <form
-            onSubmit={handleSubmit(onSubmitDelete)}
-            noValidate
-            className="space-y-3 border-t border-danger-soft/20 pt-3"
-          >
-            <div className="max-w-sm">
-              <label
-                htmlFor="account-delete-password"
-                className="block text-xs text-[#E7E1D6]"
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteOpen(false);
+                  setDeleteError('');
+                  reset();
+                }}
+                className="text-[11px] font-medium tracking-widest text-[#C8C1B4] uppercase underline decoration-alabaster/30 underline-offset-2 hover:text-alabaster-bright cursor-pointer"
               >
-                {copy.critical.deletePasswordLabel}
-              </label>
-              <div className="relative mt-1.5">
-                <input
-                  id="account-delete-password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder={copy.critical.deletePasswordPlaceholder}
-                  aria-invalid={Boolean(errors.password)}
-                  className="input-glass pr-9"
-                  {...register('password')}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={
-                    showPassword
-                      ? copy.profile.hidePasswordAria
-                      : copy.profile.showPasswordAria
-                  }
-                  className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-[#9C9689] hover:text-gold-soft cursor-pointer"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p
-                  role="alert"
-                  className="mt-1 flex items-center gap-1 text-[11px] text-danger-soft"
-                >
-                  <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>{errors.password.message}</span>
-                </p>
-              )}
+                {copy.critical.deleteToggleClose}
+              </button>
             </div>
 
-            {deleteError && (
-              <p
-                role="alert"
-                className="flex items-center gap-1.5 text-xs text-danger-soft"
-              >
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{deleteError}</span>
-              </p>
-            )}
+            <p className="text-xs leading-relaxed text-[#C8C1B4]">
+              {copy.critical.deleteSectionNote}
+            </p>
 
-            <button
-              type="submit"
-              disabled={deleting}
-              className="inline-flex h-10 items-center justify-center gap-2 border border-danger-soft/60 bg-[#5C231E]/85 px-4 text-xs font-medium tracking-[0.12em] text-alabaster-bright uppercase transition-colors hover:bg-[#7A2D26] disabled:opacity-50 cursor-pointer"
+            <form
+              onSubmit={handleSubmit(onSubmitDelete)}
+              noValidate
+              className="space-y-3 border-t border-danger-soft/20 pt-3"
             >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {deleting
-                  ? copy.critical.deletingBtn
-                  : copy.critical.deleteConfirmBtn}
-              </span>
-            </button>
-          </form>
+              <div className="max-w-sm">
+                <label
+                  htmlFor="account-delete-password"
+                  className="block text-xs text-[#E7E1D6]"
+                >
+                  {copy.critical.deletePasswordLabel}
+                </label>
+                <div className="relative mt-1.5">
+                  <input
+                    id="account-delete-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder={copy.critical.deletePasswordPlaceholder}
+                    aria-invalid={Boolean(errors.password)}
+                    className="input-glass pr-9"
+                    {...register('password')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={
+                      showPassword
+                        ? copy.profile.hidePasswordAria
+                        : copy.profile.showPasswordAria
+                    }
+                    className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-[#9C9689] hover:text-gold-soft cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p
+                    role="alert"
+                    className="mt-1 flex items-center gap-1 text-[11px] text-danger-soft"
+                  >
+                    <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{errors.password.message}</span>
+                  </p>
+                )}
+              </div>
+
+              {deleteError && (
+                <p
+                  role="alert"
+                  className="flex items-center gap-1.5 text-xs text-danger-soft"
+                >
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{deleteError}</span>
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={deleting}
+                className="inline-flex h-10 items-center justify-center gap-2 border border-danger-soft/60 bg-[#5C231E]/85 px-4 text-xs font-medium tracking-[0.12em] text-alabaster-bright uppercase transition-colors hover:bg-[#7A2D26] disabled:opacity-50 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {deleting
+                    ? copy.critical.deletingBtn
+                    : copy.critical.deleteConfirmBtn}
+                </span>
+              </button>
+            </form>
+          </div>
         )}
       </section>
     </div>
