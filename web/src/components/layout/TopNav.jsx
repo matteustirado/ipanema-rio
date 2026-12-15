@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, ChevronRight, LogIn, Menu, User, X } from 'lucide-react';
+import { ChevronRight, LogIn, LogOut, Menu, User, X } from 'lucide-react';
 import { SPACE_IDS } from '../../config/stageActs';
 import { useSiteData } from '../../hooks/useSiteQueries';
 import { useUiStore } from '../../store/useUiStore';
@@ -24,6 +24,7 @@ const TOP_NAV_EXTRA_COPY = {
     loginAria: 'Acessar sua conta ou criar cadastro',
     accountAria: 'Abrir Minha Conta',
     myAccountLabel: 'Minha Conta',
+    logoutLabel: 'Sair',
     rights: (year) => `© ${year} Ipanema Men’s Club. Todos os direitos reservados.`,
     developedPrefix: 'Desenvolvido por',
   },
@@ -32,6 +33,7 @@ const TOP_NAV_EXTRA_COPY = {
     loginAria: 'Sign in or create an account',
     accountAria: 'Open My Account',
     myAccountLabel: 'My Account',
+    logoutLabel: 'Sign out',
     rights: (year) => `© ${year} Ipanema Men’s Club. All rights reserved.`,
     developedPrefix: 'Developed by',
   },
@@ -40,6 +42,7 @@ const TOP_NAV_EXTRA_COPY = {
     loginAria: 'Iniciar sesión o crear cuenta',
     accountAria: 'Abrir Mi Cuenta',
     myAccountLabel: 'Mi Cuenta',
+    logoutLabel: 'Salir',
     rights: (year) => `© ${year} Ipanema Men’s Club. Todos los derechos reservados.`,
     developedPrefix: 'Desarrollado por',
   },
@@ -71,6 +74,7 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
 
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const logout = useAuthStore((state) => state.logout);
 
   const mobileMenuOpen = useUiStore((state) => state.mobileMenuOpen);
   const toggleMobileMenu = useUiStore((state) => state.toggleMobileMenu);
@@ -151,6 +155,12 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
     openAccountView();
   };
 
+  const handleLogout = () => {
+    setMobileMenuOpen(false);
+    closeStageSubViews();
+    logout();
+  };
+
   const resolvedActiveSection =
     voucherViewOpen || authViewOpen || accountViewOpen
       ? ''
@@ -228,32 +238,38 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
                   onClick={toggleMobileMenu}
                   aria-label={mobileMenuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
                   aria-expanded={mobileMenuOpen}
-                  className={`group inline-flex h-10 max-w-44 items-center gap-2 border px-2 text-left transition-colors sm:h-10.5 sm:max-w-52 sm:gap-2.5 sm:px-2.5 lg:hidden cursor-pointer ${
-                    mobileMenuOpen
-                      ? 'border-gold-accent/65 bg-[#0F241C]/90'
-                      : 'border-alabaster/16 bg-emerald-deep/70 hover:border-gold-accent/55'
-                  }`}
+                  className="group inline-flex h-10 max-w-44 items-center gap-2 px-1 text-left sm:h-10.5 sm:max-w-52 sm:gap-2.5 lg:hidden cursor-pointer"
                 >
                   {user.avatarUrl ? (
                     <img
                       src={user.avatarUrl}
                       alt={firstName}
-                      className="h-7 w-7 shrink-0 rounded-full border border-gold-accent/55 object-cover sm:h-8 sm:w-8"
+                      className={`h-8 w-8 shrink-0 rounded-full border object-cover transition-colors ${
+                        mobileMenuOpen
+                          ? 'border-gold-soft'
+                          : 'border-gold-accent/55 group-hover:border-gold-soft'
+                      }`}
                     />
                   ) : (
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold-accent/50 bg-[#152E24]/85 text-[10px] font-semibold tracking-wider text-gold-soft sm:h-8 sm:w-8 sm:text-[10.5px]">
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-[#152E24]/85 text-[10.5px] font-semibold tracking-wider text-gold-soft transition-colors ${
+                        mobileMenuOpen
+                          ? 'border-gold-soft'
+                          : 'border-gold-accent/50 group-hover:border-gold-soft'
+                      }`}
+                    >
                       {initials}
                     </span>
                   )}
-                  <span className="truncate text-xs font-medium text-alabaster-bright sm:text-[13px]">
+                  <span
+                    className={`truncate text-xs font-medium transition-colors sm:text-[13px] ${
+                      mobileMenuOpen
+                        ? 'text-gold-soft'
+                        : 'text-alabaster-bright group-hover:text-gold-soft'
+                    }`}
+                  >
                     {firstName}
                   </span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 shrink-0 text-gold-soft/85 transition-transform duration-200 ${
-                      mobileMenuOpen ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
                 </button>
 
                 {!accountViewOpen && (
@@ -370,7 +386,7 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
               </div>
 
               {isLoggedIn && (
-                <div className="mx-auto mt-3.5 max-w-350">
+                <div className="mx-auto mt-3.5 flex max-w-350 flex-col gap-2">
                   <button
                     type="button"
                     onClick={handleOpenAccount}
@@ -400,6 +416,15 @@ export function TopNav({ activeSection = 'inicio', onSelectNav }) {
                       className="h-4 w-4 shrink-0 text-gold-soft"
                       aria-hidden="true"
                     />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex min-h-11 w-full items-center justify-center gap-2 border border-danger-soft/25 bg-danger-soft/5 px-3.5 text-xs font-medium tracking-[0.12em] text-danger-soft uppercase transition-colors hover:border-danger-soft/50 hover:text-alabaster-bright cursor-pointer"
+                  >
+                    <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{extraCopy.logoutLabel}</span>
                   </button>
                 </div>
               )}

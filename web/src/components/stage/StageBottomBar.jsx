@@ -59,7 +59,7 @@ export function StageBottomBar({
         <div
           role="group"
           aria-label={copy.chaptersAria}
-          className="no-scrollbar flex w-full flex-1 items-center gap-1 overflow-x-auto sm:gap-2 lg:w-auto lg:gap-4"
+          className="no-scrollbar flex w-full flex-1 items-center justify-between gap-1 overflow-x-auto lg:w-auto lg:justify-start lg:gap-4"
         >
           {STAGE_ACTS.map((act, index) => {
             const isCurrent = !hasBlockingSubView && act.id === activeAct.id;
@@ -75,14 +75,14 @@ export function StageBottomBar({
                 aria-label={`${copy.goToPrefix} ${act.number}: ${chapterLabel}`}
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => onSelectChapter(act, index)}
-                className={`relative flex min-h-11 shrink-0 items-center justify-center gap-1.5 px-2.5 text-xs transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative flex min-h-11 flex-1 items-center justify-center gap-1.5 px-1.5 text-xs transition-colors whitespace-nowrap cursor-pointer lg:flex-none lg:px-2 ${
                   isCurrent
                     ? 'text-alabaster-bright'
                     : 'text-stone hover:text-gold-soft'
                 }`}
               >
                 <span
-                  className={`text-[11px] tracking-[0.14em] tabular-nums ${
+                  className={`text-xs tracking-[0.14em] tabular-nums lg:text-[11px] ${
                     isCurrent ? 'font-semibold text-gold-soft' : 'text-[#757066]'
                   }`}
                 >
@@ -91,8 +91,8 @@ export function StageBottomBar({
                 <span
                   className={
                     isCurrent
-                      ? 'inline text-[11px] font-medium sm:text-xs'
-                      : 'inline text-[11px] sm:text-xs lg:hidden xl:inline'
+                      ? 'hidden lg:inline text-xs'
+                      : 'hidden xl:inline text-xs'
                   }
                 >
                   {chapterLabel}
@@ -100,7 +100,7 @@ export function StageBottomBar({
                 {isCurrent && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-2.5 bottom-1 h-[1.5px] bg-gold-soft lg:hidden"
+                    className="absolute inset-x-2 bottom-1 h-[1.5px] bg-gold-soft lg:hidden"
                   />
                 )}
               </button>

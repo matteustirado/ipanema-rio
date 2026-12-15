@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AtSign, LogOut, UserCog, X } from 'lucide-react';
+import { LogOut, UserCog, X } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useUiStore } from '../../store/useUiStore';
 import { useMyVouchers } from '../../hooks/useSiteQueries';
@@ -81,15 +81,9 @@ export function AccountScene({ onClose }) {
             <UserCog className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{copy.eyebrow}</span>
           </p>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 lg:mt-2">
-            <h2 className="truncate font-editorial text-2xl font-normal leading-tight text-alabaster-bright min-[390px]:text-[1.65rem] sm:text-3xl lg:text-[2.65rem]">
-              {user.fullName}
-            </h2>
-            <span className="inline-flex items-center gap-1 text-xs font-medium tracking-[0.06em] text-gold-soft sm:text-sm">
-              <AtSign className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{user.username}</span>
-            </span>
-          </div>
+          <h2 className="mt-1 truncate font-editorial text-2xl font-normal leading-tight text-alabaster-bright min-[390px]:text-[1.65rem] sm:text-3xl lg:mt-2 lg:text-[2.65rem]">
+            {user.fullName}
+          </h2>
         </div>
 
         <button
