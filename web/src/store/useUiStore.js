@@ -1,8 +1,12 @@
 import { create } from 'zustand';
 import { useAuthStore } from './useAuthStore';
-import { readStoredLocale, writeStoredLocale } from '../utils/sessionStorage';
+import {
+  applyDocumentLocale,
+  readStoredLocale,
+  writeStoredLocale,
+} from '../utils/sessionStorage';
 
-const initialLocale = writeStoredLocale(readStoredLocale());
+const initialLocale = applyDocumentLocale(readStoredLocale());
 
 export const useUiStore = create((set) => ({
   locale: initialLocale,

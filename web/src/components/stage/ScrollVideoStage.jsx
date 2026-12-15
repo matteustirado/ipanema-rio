@@ -34,6 +34,31 @@ import { STAGE_COPY } from './stageCopy';
 import { StageBackdrop } from './StageBackdrop';
 import { StageBottomBar } from './StageBottomBar';
 
+const MOBILE_SWIPE_THRESHOLD_PX = 48;
+const MOBILE_WHEEL_THRESHOLD_PX = 24;
+const MOBILE_NAV_COOLDOWN_MS = 420;
+
+function findVerticalScrollableAncestor(target, boundaryEl) {
+  let node = target instanceof Element ? target : null;
+
+  while (node && node !== document.body) {
+    const style = window.getComputedStyle(node);
+    const overflowY = style.overflowY;
+    const isScrollableY =
+      (overflowY === 'auto' || overflowY === 'scroll') &&
+      node.scrollHeight > node.clientHeight + 4;
+
+    if (isScrollableY) {
+      return node;
+    }
+
+    if (node === boundaryEl) break;
+    node = node.parentElement;
+  }
+
+  return null;
+}
+
 function ActBaseScene({ act, onOpenPost }) {
   if (act.id === 'inicio') {
     return <HeroScene act={act} isActive />;
@@ -101,6 +126,8 @@ export function ScrollVideoStage({
   const autoTourRafRef = useRef(null);
   const durationRef = useRef(32);
   const hasSubViewRef = useRef(false);
+  const touchGestureRef = useRef(null);
+  const lastMobileNavRef = useRef(0);
 
   const [videoDuration, setVideoDuration] = useState(32);
   const [isVideoReady, setIsVideoReady] = useState(false);
@@ -108,6 +135,7 @@ export function ScrollVideoStage({
   const [desktopActId, setDesktopActId] = useState(STAGE_ACTS[0].id);
   const [isAutoTouring, setIsAutoTouring] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [mobileNavDirection, setMobileNavDirection] = useState(1);
 
   const hasBlockingSubView = Boolean(
     voucherViewOpen || pricingViewOpen || authViewOpen || accountViewOpen
@@ -300,10 +328,138 @@ export function ScrollVideoStage({
       closeStageSubViews();
       if (isDesktopStage) {
         setDesktopActId(act.id);
+      } else {
+        setMobileNavDirection(index >= activeIndex ? 1 : -1);
       }
       onSelectChapter?.(act, index);
     },
-    [closeStageSubViews, isDesktopStage, onSelectChapter, stopAutoTour]
+    [activeIndex, closeStageSubViews, isDesktopStage, onSelectChapter, stopAutoTour]
+  );
+
+  const stepMobileChapter = useCallback(
+    (delta) => {
+      if (isDesktopStage || hasSubView || mobileMenuOpen) return;
+
+      const now = Date.now();
+      if (now - lastMobileNavRef.current < MOBILE_NAV_COOLDOWN_MS) return;
+
+      const targetIndex = activeIndex + delta;
+      if (targetIndex < 0 || targetIndex >= STAGE_ACTS.length) return;
+
+      lastMobileNavRef.current = now;
+      setMobileNavDirection(delta > 0 ? 1 : -1);
+      handleChapterPick(STAGE_ACTS[targetIndex], targetIndex);
+    },
+    [activeIndex, handleChapterPick, hasSubView, isDesktopStage, mobileMenuOpen]
+  );
+
+  const handleMobileTouchStart = useCallback(
+    (event) => {
+      if (isDesktopStage || hasSubView || mobileMenuOpen) {
+        touchGestureRef.current = null;
+        return;
+      }
+      if (event.touches.length !== 1) {
+        touchGestureRef.current = null;
+        return;
+      }
+
+      const targetEl = event.target instanceof Element ? event.target : null;
+      if (
+        targetEl?.closest(
+          'input, textarea, select, [data-no-stage-swipe="true"]'
+        )
+      ) {
+        touchGestureRef.current = null;
+        return;
+      }
+
+      const touch = event.touches[0];
+      const scrollEl = findVerticalScrollableAncestor(
+        event.target,
+        stageContentRef.current
+      );
+
+      touchGestureRef.current = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        scrollEl,
+        atTopAtStart: !scrollEl || scrollEl.scrollTop <= 2,
+        atBottomAtStart:
+          !scrollEl ||
+          scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 2,
+      };
+    },
+    [hasSubView, isDesktopStage, mobileMenuOpen]
+  );
+
+  const handleMobileTouchEnd = useCallback(
+    (event) => {
+      const gesture = touchGestureRef.current;
+      touchGestureRef.current = null;
+
+      if (!gesture || isDesktopStage || hasSubView || mobileMenuOpen) return;
+      const touch = event.changedTouches?.[0];
+      if (!touch) return;
+
+      const deltaX = touch.clientX - gesture.startX;
+      const deltaY = touch.clientY - gesture.startY;
+
+      if (Math.abs(deltaY) < MOBILE_SWIPE_THRESHOLD_PX) return;
+      if (Math.abs(deltaY) <= Math.abs(deltaX) * 1.25) return;
+
+      const { scrollEl, atTopAtStart, atBottomAtStart } = gesture;
+
+      if (deltaY < 0) {
+        const atBottomNow =
+          !scrollEl ||
+          scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 4;
+        if (atBottomAtStart && atBottomNow) {
+          stepMobileChapter(1);
+        }
+      } else {
+        const atTopNow = !scrollEl || scrollEl.scrollTop <= 4;
+        if (atTopAtStart && atTopNow) {
+          stepMobileChapter(-1);
+        }
+      }
+    },
+    [hasSubView, isDesktopStage, mobileMenuOpen, stepMobileChapter]
+  );
+
+  const handleMobileTouchCancel = useCallback(() => {
+    touchGestureRef.current = null;
+  }, []);
+
+  const handleMobileWheel = useCallback(
+    (event) => {
+      if (isDesktopStage || hasSubView || mobileMenuOpen) return;
+      if (Math.abs(event.deltaY) < MOBILE_WHEEL_THRESHOLD_PX) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+      const targetEl = event.target instanceof Element ? event.target : null;
+      if (targetEl?.closest('[data-no-stage-swipe="true"]')) return;
+
+      const scrollEl = findVerticalScrollableAncestor(
+        event.target,
+        stageContentRef.current
+      );
+
+      if (event.deltaY > 0) {
+        const atBottom =
+          !scrollEl ||
+          scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 4;
+        if (atBottom) {
+          stepMobileChapter(1);
+        }
+      } else {
+        const atTop = !scrollEl || scrollEl.scrollTop <= 4;
+        if (atTop) {
+          stepMobileChapter(-1);
+        }
+      }
+    },
+    [hasSubView, isDesktopStage, mobileMenuOpen, stepMobileChapter]
   );
 
   const backdropActId = expandedSpaceId
@@ -365,14 +521,20 @@ export function ScrollVideoStage({
     }
   }, [activeViewKey]);
 
+  const enterOffsetY = isDesktopStage ? 10 : mobileNavDirection >= 0 ? 18 : -18;
+
   return (
     <section
       ref={stageRef}
       aria-label={copy.stageAria}
+      onTouchStart={!isDesktopStage ? handleMobileTouchStart : undefined}
+      onTouchEnd={!isDesktopStage ? handleMobileTouchEnd : undefined}
+      onTouchCancel={!isDesktopStage ? handleMobileTouchCancel : undefined}
+      onWheel={!isDesktopStage ? handleMobileWheel : undefined}
       className={
         isDesktopStage
           ? 'relative h-[680svh] w-full bg-emerald-canvas'
-          : 'relative h-dvh w-full overflow-hidden bg-emerald-canvas'
+          : 'relative h-dvh w-full overflow-hidden overscroll-y-none bg-emerald-canvas'
       }
     >
       <div
@@ -432,7 +594,7 @@ export function ScrollVideoStage({
           >
             <motion.div
               key={activeViewKey}
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: enterOffsetY }}
               animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
               transition={{
                 duration: prefersReducedMotion ? 0.12 : 0.22,

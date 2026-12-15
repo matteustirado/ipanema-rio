@@ -1,7 +1,7 @@
 export const SUPPORTED_LOCALES = ['pt', 'en', 'es'];
 export const DEFAULT_LOCALE = 'pt';
 
-const LOCALE_STORAGE_KEY = 'ipanema_locale_v1';
+const LOCALE_STORAGE_KEY = 'ipanema_locale_v2';
 const SESSION_STORAGE_KEY = 'ipanema_client_session_v1';
 
 export function normalizeLocale(rawLocale) {
@@ -9,22 +9,27 @@ export function normalizeLocale(rawLocale) {
   return SUPPORTED_LOCALES.includes(short) ? short : DEFAULT_LOCALE;
 }
 
+export function applyDocumentLocale(locale) {
+  const normalized = normalizeLocale(locale);
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = normalized === 'pt' ? 'pt-BR' : normalized;
+  }
+  return normalized;
+}
+
 export function readStoredLocale() {
   if (typeof window === 'undefined') return DEFAULT_LOCALE;
   try {
     const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
     if (saved) return normalizeLocale(saved);
-    return normalizeLocale(window.navigator?.language);
+    return DEFAULT_LOCALE;
   } catch {
     return DEFAULT_LOCALE;
   }
 }
 
 export function writeStoredLocale(locale) {
-  const normalized = normalizeLocale(locale);
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = normalized;
-  }
+  const normalized = applyDocumentLocale(locale);
   if (typeof window === 'undefined') return normalized;
   try {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, normalized);

@@ -1,11 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Ticket, Wine } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Ticket, Wine } from 'lucide-react';
 
 const FILTER_IDS = ['all', 'signature', 'classic'];
 
 export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
   const drinksScrollRef = useRef(null);
+  const dragStateRef = useRef({
+    isDown: false,
+    startX: 0,
+    scrollLeft: 0,
+    hasDragged: false,
+  });
+
   const [drinkFilter, setDrinkFilter] = useState('all');
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
   const allDrinks = useMemo(() => space?.items ?? [], [space?.items]);
 
@@ -14,18 +23,91 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
     return allDrinks.filter((drink) => drink.resolvedType === drinkFilter);
   }, [allDrinks, drinkFilter]);
 
+  const updateScrollBounds = useCallback(() => {
+    const el = drinksScrollRef.current;
+    if (!el) {
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      return;
+    }
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setCanScrollLeft(el.scrollLeft > 8);
+    setCanScrollRight(maxScroll - el.scrollLeft > 8);
+  }, []);
+
   useEffect(() => {
     setDrinkFilter('all');
   }, [space?.id]);
 
   useEffect(() => {
-    if (drinksScrollRef.current) {
-      drinksScrollRef.current.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+    const el = drinksScrollRef.current;
+    if (el) {
+      el.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
     }
-  }, [drinkFilter, space?.id]);
+    const frameId = window.requestAnimationFrame(updateScrollBounds);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [drinkFilter, space?.id, filteredDrinks.length, updateScrollBounds]);
+
+  useEffect(() => {
+    const el = drinksScrollRef.current;
+    if (!el) return undefined;
+
+    updateScrollBounds();
+    const observer = new ResizeObserver(updateScrollBounds);
+    observer.observe(el);
+    if (el.firstElementChild) {
+      observer.observe(el.firstElementChild);
+    }
+
+    return () => observer.disconnect();
+  }, [updateScrollBounds, filteredDrinks.length]);
+
+  const scrollByCards = (direction) => {
+    const el = drinksScrollRef.current;
+    if (!el) return;
+    const step = Math.max(280, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
+  const handleMouseDown = (e) => {
+    if (e.button !== 0 || !drinksScrollRef.current) return;
+    dragStateRef.current = {
+      isDown: true,
+      startX: e.pageX,
+      scrollLeft: drinksScrollRef.current.scrollLeft,
+      hasDragged: false,
+    };
+  };
+
+  const handleMouseMove = (e) => {
+    const drag = dragStateRef.current;
+    const el = drinksScrollRef.current;
+    if (!drag.isDown || !el) return;
+    const dx = e.pageX - drag.startX;
+    if (Math.abs(dx) > 6) {
+      drag.hasDragged = true;
+    }
+    if (drag.hasDragged) {
+      e.preventDefault();
+      el.scrollLeft = drag.scrollLeft - dx;
+      updateScrollBounds();
+    }
+  };
+
+  const stopDrag = () => {
+    dragStateRef.current.isDown = false;
+  };
+
+  const handleClickCapture = (e) => {
+    if (dragStateRef.current.hasDragged) {
+      e.stopPropagation();
+      e.preventDefault();
+      dragStateRef.current.hasDragged = false;
+    }
+  };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 lg:max-h-[calc(100%-4.5rem)] lg:flex-none lg:gap-6">
+    <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 lg:gap-5">
       <div className="flex shrink-0 flex-col gap-2.5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <div className="min-w-0 lg:max-w-xl">
           <p className="inline-flex items-center gap-1.5 text-[10px] font-medium tracking-[0.2em] text-gold-soft uppercase sm:text-[11px]">
@@ -42,82 +124,114 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
           )}
         </div>
 
-        <div
-          role="tablist"
-          aria-label={copy.drinksFilterAria}
-          className="grid w-full shrink-0 grid-cols-3 gap-1.5 lg:w-88"
-        >
-          {FILTER_IDS.map((filterId) => {
-            const isSelected = drinkFilter === filterId;
-            return (
+        <div className="flex w-full shrink-0 items-center gap-2 lg:w-auto">
+          <div
+            role="tablist"
+            aria-label={copy.drinksFilterAria}
+            className="grid w-full flex-1 grid-cols-3 gap-1.5 lg:w-88 lg:flex-none"
+          >
+            {FILTER_IDS.map((filterId) => {
+              const isSelected = drinkFilter === filterId;
+              return (
+                <button
+                  key={filterId}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setDrinkFilter(filterId)}
+                  className={`flex h-9 w-full items-center justify-center border px-2 text-center text-[10.5px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap sm:h-10 sm:text-[11px] cursor-pointer ${
+                    isSelected
+                      ? 'border-gold-accent bg-gold-accent font-semibold text-emerald-canvas'
+                      : 'border-alabaster/16 bg-[#07120E]/65 text-[#C8C1B4] hover:border-gold-accent/55 hover:text-alabaster-bright'
+                  }`}
+                >
+                  {copy.filters[filterId]}
+                </button>
+              );
+            })}
+          </div>
+
+          {filteredDrinks.length > 1 && (
+            <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
               <button
-                key={filterId}
                 type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setDrinkFilter(filterId)}
-                className={`flex h-9 w-full items-center justify-center border px-2 text-center text-[10.5px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap sm:h-10 sm:text-[11px] cursor-pointer ${
-                  isSelected
-                    ? 'border-gold-accent bg-gold-accent font-semibold text-emerald-canvas'
-                    : 'border-alabaster/16 bg-[#07120E]/65 text-[#C8C1B4] hover:border-gold-accent/55 hover:text-alabaster-bright'
-                }`}
+                onClick={() => scrollByCards(-1)}
+                disabled={!canScrollLeft}
+                aria-label="Drinks anteriores"
+                className="flex h-10 w-10 items-center justify-center border border-alabaster/18 bg-[#07120E]/75 text-gold-soft transition-colors hover:border-gold-accent hover:text-alabaster-bright disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
               >
-                {copy.filters[filterId]}
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
-            );
-          })}
+              <button
+                type="button"
+                onClick={() => scrollByCards(1)}
+                disabled={!canScrollRight}
+                aria-label="Próximos drinks"
+                className="flex h-10 w-10 items-center justify-center border border-alabaster/18 bg-[#07120E]/75 text-gold-soft transition-colors hover:border-gold-accent hover:text-alabaster-bright disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      <div
-        ref={drinksScrollRef}
-        className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden pb-0.5 sm:block sm:snap-none sm:overflow-x-hidden sm:overflow-y-auto sm:overscroll-contain sm:pr-0.5 lg:pr-0"
-      >
-        {filteredDrinks.length === 0 ? (
-          <div className="flex h-full min-h-36 w-full flex-col items-center justify-center border border-alabaster/12 bg-[#07120E]/45 p-6 text-center">
-            <Wine className="h-6 w-6 text-stone" aria-hidden="true" />
-            <p className="mt-2 text-xs text-[#A7A092]">{copy.drinksEmpty}</p>
-          </div>
-        ) : (
-          <div className="flex h-full w-max gap-3 sm:grid sm:h-auto sm:w-full sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
-            {filteredDrinks.map((drink) => {
+      <div className="relative flex min-h-0 flex-1 items-stretch">
+        <div
+          ref={drinksScrollRef}
+          onScroll={updateScrollBounds}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={stopDrag}
+          onMouseLeave={stopDrag}
+          onClickCapture={handleClickCapture}
+          className="no-scrollbar flex min-h-0 w-full flex-1 snap-x snap-mandatory items-stretch gap-3.5 overflow-x-auto overflow-y-hidden pb-1 select-none sm:gap-4 sm:cursor-grab sm:active:cursor-grabbing lg:gap-5"
+        >
+          {filteredDrinks.length === 0 ? (
+            <div className="flex h-full min-h-40 w-full flex-col items-center justify-center border border-alabaster/12 bg-[#07120E]/45 p-6 text-center">
+              <Wine className="h-6 w-6 text-stone" aria-hidden="true" />
+              <p className="mt-2 text-xs text-[#A7A092]">{copy.drinksEmpty}</p>
+            </div>
+          ) : (
+            filteredDrinks.map((drink) => {
               const isSignature = drink.resolvedType === 'signature';
-              const mobileCardWidth =
+              const cardWidthClass =
                 filteredDrinks.length === 1
-                  ? 'w-[calc(100vw-2rem)]'
-                  : 'w-[78vw] max-w-72';
+                  ? 'w-[calc(100vw-2rem)] sm:w-96 lg:w-104'
+                  : 'w-[82vw] max-w-84 sm:w-80 sm:max-w-none lg:w-84 xl:w-92';
 
               return (
                 <article
                   key={drink.id}
-                  className={`group flex h-full shrink-0 snap-center flex-col overflow-hidden border backdrop-blur-md transition-colors sm:h-auto sm:w-auto sm:max-w-none lg:h-34 lg:flex-row lg:items-stretch xl:h-36 ${mobileCardWidth} ${
+                  className={`group flex h-full shrink-0 snap-center sm:snap-start flex-col overflow-hidden border backdrop-blur-md transition-colors ${cardWidthClass} ${
                     isSignature
-                      ? 'border-gold-accent/40 bg-[#091813]/78 hover:border-gold-soft/70'
-                      : 'border-alabaster/14 bg-[#07120E]/70 hover:border-gold-accent/45'
+                      ? 'border-gold-accent/40 bg-[#091813]/82 hover:border-gold-soft/75'
+                      : 'border-alabaster/16 bg-[#07120E]/74 hover:border-gold-accent/45'
                   }`}
                 >
-                  <div className="relative min-h-36 flex-1 w-full overflow-hidden bg-emerald-surface sm:aspect-16/10 sm:min-h-0 sm:flex-none lg:aspect-auto lg:h-full lg:w-30 lg:shrink-0 xl:w-32">
+                  <div className="relative h-40 min-[390px]:h-44 sm:h-48 lg:h-52 xl:h-56 w-full shrink-0 overflow-hidden bg-emerald-surface">
                     <img
                       src={drink.imageUrl}
                       alt={drink.imageAlt}
                       loading="lazy"
+                      draggable={false}
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-linear-to-t from-emerald-canvas/92 via-emerald-canvas/25 to-emerald-canvas/35 lg:bg-linear-to-r lg:from-emerald-canvas/25 lg:via-transparent lg:to-[#07120E]/55"
+                      className="pointer-events-none absolute inset-0 bg-linear-to-t from-emerald-canvas/90 via-emerald-canvas/20 to-emerald-canvas/30"
                     />
 
-                    <div className="absolute inset-x-3 top-2.5 flex items-center justify-between gap-2 lg:inset-x-2.5 lg:top-2.5">
-                      <span className="text-[9.5px] font-semibold tracking-[0.16em] text-gold-soft/90 tabular-nums lg:bg-emerald-canvas/70 lg:px-1.5 lg:py-0.5 lg:text-[9px] lg:backdrop-blur-xs">
+                    <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                      <span className="bg-emerald-canvas/75 px-2 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-gold-soft/95 tabular-nums backdrop-blur-xs">
                         {drink.indexLabel}
                       </span>
                       <span
-                        className={`shrink-0 border px-2 py-0.5 text-[9px] font-medium tracking-[0.14em] uppercase backdrop-blur-sm lg:hidden ${
+                        className={`shrink-0 border px-2.5 py-0.5 text-[9.5px] font-medium tracking-[0.14em] uppercase backdrop-blur-sm ${
                           isSignature
-                            ? 'border-gold-accent/55 bg-emerald-canvas/78 text-gold-soft'
-                            : 'border-alabaster/20 bg-emerald-canvas/72 text-[#E6E0D3]'
+                            ? 'border-gold-accent/60 bg-emerald-canvas/80 text-gold-soft'
+                            : 'border-alabaster/22 bg-emerald-canvas/75 text-[#E6E0D3]'
                         }`}
                       >
                         {drink.displayCategory}
@@ -125,28 +239,20 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 flex-col justify-between p-3.5 sm:flex-1 sm:p-4 lg:min-w-0 lg:justify-center lg:gap-1.5 lg:px-4 lg:py-3.5">
-                    <span
-                      className={`hidden text-[9.5px] font-medium tracking-[0.18em] uppercase lg:block ${
-                        isSignature ? 'text-gold-soft' : 'text-[#9C9689]'
-                      }`}
-                    >
-                      {drink.displayCategory}
-                    </span>
-
-                    <h3 className="truncate font-editorial text-xl leading-snug text-alabaster-bright transition-colors group-hover:text-gold-soft lg:text-[1.28rem]">
+                  <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-4 sm:p-5">
+                    <h3 className="font-editorial text-xl leading-snug text-alabaster-bright transition-colors group-hover:text-gold-soft sm:text-2xl">
                       {drink.name}
                     </h3>
 
-                    <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-limestone sm:line-clamp-none lg:mt-0 lg:line-clamp-3 lg:text-[11.5px] lg:leading-snug">
+                    <p className="text-xs leading-relaxed text-limestone sm:text-[13px] sm:leading-relaxed">
                       {drink.displayIngredients}
                     </p>
                   </div>
                 </article>
               );
-            })}
-          </div>
-        )}
+            })
+          )}
+        </div>
       </div>
 
       <footer className="flex shrink-0 flex-col gap-2 border-t border-alabaster/12 pt-2.5 sm:flex-row sm:items-center sm:justify-between lg:pt-4">
