@@ -205,7 +205,7 @@ export function normalizeNewsPost(rawPost, locale, copy) {
           copy.ctaDefaultTitle
         ),
         buttonLabel: pickLocalized(
-          rawPost.cta?.buttonLabel ?? rawPost.ctaButtonLabel,
+          rawPost.cta?.buttonLabel ?? rawPost.cta?.label ?? rawPost.ctaButtonLabel,
           locale,
           copy.ctaDefaultButton
         ),
@@ -231,9 +231,9 @@ export function normalizeNewsPost(rawPost, locale, copy) {
     ),
     title,
     excerpt: pickLocalized(rawPost.excerpt, locale, '').trim(),
-    coverUrl: String(rawPost.coverUrl || '').trim(),
+    coverUrl: String(rawPost.coverUrl || rawPost.coverImageUrl || '').trim(),
     coverAlt: pickLocalized(
-      rawPost.coverAlt,
+      rawPost.coverAlt ?? rawPost.coverImageAlt,
       locale,
       title || copy.defaultImageAlt
     ),
