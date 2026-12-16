@@ -47,14 +47,23 @@ export function AccountScene({ onClose }) {
   const visibleVouchers = useMemo(() => {
     const rawList = Array.isArray(remoteVouchers?.items)
       ? remoteVouchers.items
-      : Array.isArray(remoteVouchers)
-        ? remoteVouchers
-        : Array.isArray(user?.vouchers)
-          ? user.vouchers
-          : [];
+      : Array.isArray(remoteVouchers?.vouchers)
+        ? remoteVouchers.vouchers
+        : Array.isArray(remoteVouchers)
+          ? remoteVouchers
+          : Array.isArray(user?.vouchers)
+            ? user.vouchers
+            : [];
 
     return filterVisibleAccountVouchers(rawList, rioClock.dateKey, locale);
   }, [remoteVouchers, user?.vouchers, rioClock.dateKey, locale]);
+
+  const autoBenefits = useMemo(
+    () => (Array.isArray(remoteVouchers?.autoBenefits) ? remoteVouchers.autoBenefits : []),
+    [remoteVouchers?.autoBenefits]
+  );
+
+  const totalBenefitsCount = visibleVouchers.length + autoBenefits.length;
 
   if (!user) return null;
 
@@ -117,9 +126,9 @@ export function AccountScene({ onClose }) {
                 }`}
               >
                 <span>{copy.tabs[tabId].mobileLabel}</span>
-                {tabId === 'vouchers' && visibleVouchers.length > 0 && (
+                {tabId === 'vouchers' && totalBenefitsCount > 0 && (
                   <span className="text-[10px] text-gold-soft tabular-nums">
-                    ({visibleVouchers.length})
+                    ({totalBenefitsCount})
                   </span>
                 )}
                 {isSelected && (
@@ -171,9 +180,9 @@ export function AccountScene({ onClose }) {
                       <span className="font-editorial text-2xl leading-tight">
                         {copy.tabs[tabId].label}
                       </span>
-                      {tabId === 'vouchers' && visibleVouchers.length > 0 && (
+                      {tabId === 'vouchers' && totalBenefitsCount > 0 && (
                         <span className="text-xs text-gold-soft tabular-nums">
-                          {visibleVouchers.length}
+                          {totalBenefitsCount}
                         </span>
                       )}
                     </div>
@@ -221,6 +230,8 @@ export function AccountScene({ onClose }) {
           {activeTab === 'vouchers' && (
             <AccountVouchersTab
               vouchers={visibleVouchers}
+              autoBenefits={autoBenefits}
+              username={user.username}
               isLoading={vouchersLoading}
               isError={vouchersError}
               onRetry={() => refetchVouchers()}

@@ -22,7 +22,7 @@ export const ACCOUNT_COPY = {
       vouchers: {
         label: 'Meus Cupons',
         mobileLabel: 'Cupons',
-        subtitle: 'Convites ativos para próximas datas',
+        subtitle: 'Convites ativos e benefícios automáticos',
       },
     },
     profile: {
@@ -95,8 +95,20 @@ export const ACCOUNT_COPY = {
     },
     vouchers: {
       headerNote:
-        'Aqui aparecem apenas seus convites vigentes (hoje e próximos dias). Por privacidade, cupons de datas passadas deixam de ser exibidos automaticamente.',
+        'Aqui aparecem seus convites vigentes e os benefícios automáticos liberados pelo seu cadastro. Basta informar seu @username na recepção.',
       claimNewBtn: 'Resgatar convite',
+      autoSectionTitle: 'Benefícios automáticos do seu perfil',
+      claimedSectionTitle: 'Convites resgatados por data',
+      autoAvailableToday: 'Ativo hoje',
+      autoScheduled: 'Automático',
+      autoApplyHint: (username) =>
+        `Aplicado automaticamente no check-in ao informar @${username}`,
+      autoValidityAlways: 'Válido em qualquer dia de funcionamento',
+      autoValidityDays: (days) => `Dias válidos: ${days}`,
+      autoValidityPeriod: (start, end) =>
+        end && end !== start ? `Período: ${start} até ${end}` : `Data válida: ${start}`,
+      detailsOpen: 'Ver regras',
+      detailsClose: 'Recuar regras',
       emptyTitle: 'Nenhum cupom ativo no momento',
       emptySubtitle:
         'Escolha uma data nos próximos 7 dias na área de convites para gerar seu código nominal.',
@@ -144,7 +156,7 @@ export const ACCOUNT_COPY = {
       vouchers: {
         label: 'My Vouchers',
         mobileLabel: 'Vouchers',
-        subtitle: 'Active invites for upcoming dates',
+        subtitle: 'Active invites & automatic perks',
       },
     },
     profile: {
@@ -217,8 +229,20 @@ export const ACCOUNT_COPY = {
     },
     vouchers: {
       headerNote:
-        'Only active invites for today and upcoming dates are shown here. For your privacy, past dates are automatically hidden once the day ends.',
+        'Your active invites and automatic profile perks appear here. Just share your @username at reception.',
       claimNewBtn: 'Claim invite',
+      autoSectionTitle: 'Automatic perks for your profile',
+      claimedSectionTitle: 'Claimed date invites',
+      autoAvailableToday: 'Active today',
+      autoScheduled: 'Automatic',
+      autoApplyHint: (username) =>
+        `Applied automatically at check-in with @${username}`,
+      autoValidityAlways: 'Valid on any operating day',
+      autoValidityDays: (days) => `Valid days: ${days}`,
+      autoValidityPeriod: (start, end) =>
+        end && end !== start ? `Period: ${start} to ${end}` : `Valid date: ${start}`,
+      detailsOpen: 'View rules',
+      detailsClose: 'Hide rules',
       emptyTitle: 'No active vouchers right now',
       emptySubtitle:
         'Pick a date within the next 7 days in the invites section to generate your nominal code.',
@@ -266,7 +290,7 @@ export const ACCOUNT_COPY = {
       vouchers: {
         label: 'Mis Cupones',
         mobileLabel: 'Cupones',
-        subtitle: 'Invitaciones activas para próximas fechas',
+        subtitle: 'Invitaciones activas y beneficios automáticos',
       },
     },
     profile: {
@@ -339,8 +363,20 @@ export const ACCOUNT_COPY = {
     },
     vouchers: {
       headerNote:
-        'Aquí se muestran solo tus invitaciones vigentes (hoy y próximos días). Por privacidad, los cupones de fechas pasadas dejan de mostrarse automáticamente.',
+        'Aquí aparecen tus invitaciones vigentes y los beneficios automáticos de tu perfil. Solo indica tu @username en recepción.',
       claimNewBtn: 'Canjear invitación',
+      autoSectionTitle: 'Beneficios automáticos de tu perfil',
+      claimedSectionTitle: 'Invitaciones canjeadas por fecha',
+      autoAvailableToday: 'Activo hoy',
+      autoScheduled: 'Automático',
+      autoApplyHint: (username) =>
+        `Se aplica automáticamente en recepción con @${username}`,
+      autoValidityAlways: 'Válido en cualquier día de apertura',
+      autoValidityDays: (days) => `Días válidos: ${days}`,
+      autoValidityPeriod: (start, end) =>
+        end && end !== start ? `Período: ${start} al ${end}` : `Fecha válida: ${start}`,
+      detailsOpen: 'Ver reglas',
+      detailsClose: 'Ocultar reglas',
       emptyTitle: 'Sin cupones activos en este momento',
       emptySubtitle:
         'Elige una fecha dentro de los próximos 7 días en invitaciones para generar tu código nominal.',
