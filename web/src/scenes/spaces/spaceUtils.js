@@ -94,14 +94,27 @@ export function normalizeSpacesList(rawSpaces, locale, copy, cmsPosterUrl) {
       const items = Array.isArray(space.items)
         ? space.items.map((drink, idx) => {
             const resolvedType = resolveDrinkType(drink);
-            const name = pickLocalized(drink.name, locale, '');
+            const name = pickLocalized(drink.name, locale, '') || drink.catalogData?.productName || '';
+            const catalogIngredients = Array.isArray(drink.catalogData?.ingredients)
+              ? drink.catalogData.ingredients.filter(Boolean)
+              : [];
+            const localizedIngredients = pickLocalized(drink.ingredients, locale, '').trim();
+            const displayIngredients =
+              localizedIngredients ||
+              (catalogIngredients.length > 0 ? catalogIngredients.join(', ') : '') ||
+              String(drink.catalogData?.description || '').trim();
+
             return {
               id: drink.id || `drink-${idx + 1}`,
               indexLabel: String(idx + 1).padStart(2, '0'),
               name,
               resolvedType,
               displayCategory: copy.categoryBadge[resolvedType],
-              displayIngredients: pickLocalized(drink.ingredients, locale, ''),
+              displayIngredients,
+              catalogIngredients,
+              catalogDescription: String(drink.catalogData?.description || '').trim(),
+              catalogCategory: String(drink.catalogData?.categoryName || '').trim(),
+              allergyAlert: String(drink.catalogData?.allergyAlert || '').trim(),
               imageUrl: drink.imageUrl || space.imageUrl || posterFallback,
               imageAlt: pickLocalized(drink.imageAlt, locale, name),
             };

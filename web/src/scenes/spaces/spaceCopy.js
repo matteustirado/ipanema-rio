@@ -19,6 +19,13 @@ export const SPACE_COPY = {
     drinksCount: (count) =>
       count === 1 ? '1 drink disponível' : `${count} drinks disponíveis`,
     drinksEmpty: 'Nenhum drink encontrado neste filtro.',
+    drinkTapHint: 'Ver completo',
+    drinkDetailsAria: (name) => `Ver detalhes completos de ${name}`,
+    drinkIngredientsTitle: 'Ingredientes',
+    drinkNotesTitle: 'Notas & Composição',
+    drinkAllergyLabel: 'Alerta de alergia',
+    drinkCloseLabel: 'Fechar',
+    drinkCloseAria: 'Fechar detalhes do drink',
     zonesEmpty: 'Nenhuma zona cadastrada para este espaço no momento.',
     errorTitle: 'Não foi possível carregar este espaço agora.',
     errorDescription:
@@ -95,6 +102,13 @@ export const SPACE_COPY = {
     drinksCount: (count) =>
       count === 1 ? '1 drink available' : `${count} drinks available`,
     drinksEmpty: 'No drinks found in this category.',
+    drinkTapHint: 'View full',
+    drinkDetailsAria: (name) => `View full details for ${name}`,
+    drinkIngredientsTitle: 'Ingredients',
+    drinkNotesTitle: 'Tasting Notes',
+    drinkAllergyLabel: 'Allergy alert',
+    drinkCloseLabel: 'Close',
+    drinkCloseAria: 'Close drink details',
     zonesEmpty: 'No zones published for this space right now.',
     errorTitle: 'Unable to load this space right now.',
     errorDescription:
@@ -171,6 +185,13 @@ export const SPACE_COPY = {
     drinksCount: (count) =>
       count === 1 ? '1 trago disponible' : `${count} tragos disponibles`,
     drinksEmpty: 'No se encontraron tragos en este filtro.',
+    drinkTapHint: 'Ver completo',
+    drinkDetailsAria: (name) => `Ver detalles completos de ${name}`,
+    drinkIngredientsTitle: 'Ingredientes',
+    drinkNotesTitle: 'Notas y Composición',
+    drinkAllergyLabel: 'Alerta de alergia',
+    drinkCloseLabel: 'Cerrar',
+    drinkCloseAria: 'Cerrar detalles del trago',
     zonesEmpty: 'No hay zonas publicadas para este espacio en este momento.',
     errorTitle: 'No se pudo cargar este espacio ahora.',
     errorDescription:

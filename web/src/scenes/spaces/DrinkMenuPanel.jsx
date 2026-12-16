@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Ticket, Wine } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  Ticket,
+  Wine,
+  X,
+} from 'lucide-react';
 
 const FILTER_IDS = ['all', 'signature', 'classic'];
 
@@ -15,6 +24,7 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
   const [drinkFilter, setDrinkFilter] = useState('all');
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [selectedDrink, setSelectedDrink] = useState(null);
 
   const allDrinks = useMemo(() => space?.items ?? [], [space?.items]);
 
@@ -37,7 +47,20 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
 
   useEffect(() => {
     setDrinkFilter('all');
+    setSelectedDrink(null);
   }, [space?.id]);
+
+  useEffect(() => {
+    if (!selectedDrink) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setSelectedDrink(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [selectedDrink]);
 
   useEffect(() => {
     const el = drinksScrollRef.current;
@@ -203,7 +226,17 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
               return (
                 <article
                   key={drink.id}
-                  className={`group flex h-full shrink-0 snap-center sm:snap-start flex-col overflow-hidden border backdrop-blur-md transition-colors ${cardWidthClass} ${
+                  role="button"
+                  tabIndex={0}
+                  aria-label={copy.drinkDetailsAria(drink.name)}
+                  onClick={() => setSelectedDrink(drink)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedDrink(drink);
+                    }
+                  }}
+                  className={`group flex h-full shrink-0 snap-center sm:snap-start flex-col overflow-hidden border backdrop-blur-md transition-colors cursor-pointer text-left ${cardWidthClass} ${
                     isSignature
                       ? 'border-gold-accent/40 bg-[#091813]/82 hover:border-gold-soft/75'
                       : 'border-alabaster/16 bg-[#07120E]/74 hover:border-gold-accent/45'
@@ -239,14 +272,21 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
                     </div>
                   </div>
 
-                  <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-4 sm:p-5">
-                    <h3 className="font-editorial text-xl leading-snug text-alabaster-bright transition-colors group-hover:text-gold-soft sm:text-2xl">
-                      {drink.name}
-                    </h3>
+                  <div className="no-scrollbar flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-y-auto overscroll-contain p-4 sm:p-5">
+                    <div className="space-y-2">
+                      <h3 className="font-editorial text-xl leading-snug text-alabaster-bright transition-colors group-hover:text-gold-soft sm:text-2xl">
+                        {drink.name}
+                      </h3>
 
-                    <p className="text-xs leading-relaxed text-limestone sm:text-[13px] sm:leading-relaxed">
-                      {drink.displayIngredients}
-                    </p>
+                      <p className="text-xs leading-relaxed text-limestone sm:text-[13px] sm:leading-relaxed">
+                        {drink.displayIngredients}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-alabaster/10 text-[10px] font-medium tracking-[0.14em] text-gold-soft/90 uppercase">
+                      <span>{copy.drinkTapHint}</span>
+                      <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </div>
                   </div>
                 </article>
               );
@@ -276,6 +316,133 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
           <span className="hidden sm:inline">{copy.ctaInvite}</span>
         </button>
       </footer>
+
+      <AnimatePresence>
+        {selectedDrink && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setSelectedDrink(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md sm:p-6"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedDrink.name}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden border border-gold-accent/40 bg-[#07130F] shadow-2xl"
+            >
+              <div className="relative h-56 w-full shrink-0 overflow-hidden bg-emerald-surface sm:h-68">
+                <img
+                  src={selectedDrink.imageUrl}
+                  alt={selectedDrink.imageAlt}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#07130F] via-[#07130F]/25 to-black/40"
+                />
+
+                <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="bg-emerald-canvas/80 px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-gold-soft tabular-nums backdrop-blur-xs">
+                      {selectedDrink.indexLabel}
+                    </span>
+                    <span className="border border-gold-accent/55 bg-emerald-canvas/80 px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] text-gold-soft uppercase backdrop-blur-xs">
+                      {selectedDrink.displayCategory}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDrink(null)}
+                    aria-label={copy.drinkCloseAria}
+                    className="flex h-9 w-9 items-center justify-center border border-alabaster/20 bg-emerald-canvas/80 text-alabaster-bright transition-colors hover:border-gold-accent hover:text-gold-soft cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="absolute inset-x-5 bottom-4">
+                  <h3 className="font-editorial text-3xl leading-tight text-alabaster-bright sm:text-4xl">
+                    {selectedDrink.name}
+                  </h3>
+                </div>
+              </div>
+
+              <div className="no-scrollbar flex-1 space-y-5 overflow-y-auto overscroll-contain p-5 sm:p-6">
+                {selectedDrink.catalogIngredients?.length > 0 && (
+                  <div className="space-y-2.5">
+                    <p className="inline-flex items-center gap-1.5 text-[10.5px] font-medium tracking-[0.18em] text-gold-soft uppercase">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{copy.drinkIngredientsTitle}</span>
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedDrink.catalogIngredients.map((ingredient, index) => (
+                        <span
+                          key={`${ingredient}-${index}`}
+                          className="border border-gold-accent/30 bg-gold-accent/10 px-3 py-1.5 text-xs text-alabaster-bright"
+                        >
+                          {ingredient}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {(selectedDrink.displayIngredients || selectedDrink.catalogDescription) && (
+                  <div className="space-y-1.5">
+                    <p className="text-[10.5px] font-medium tracking-[0.18em] text-stone uppercase">
+                      {selectedDrink.catalogIngredients?.length > 0
+                        ? copy.drinkNotesTitle
+                        : copy.drinkIngredientsTitle}
+                    </p>
+                    <p className="text-sm leading-relaxed text-[#D7D1C5]">
+                      {selectedDrink.displayIngredients || selectedDrink.catalogDescription}
+                    </p>
+                    {selectedDrink.catalogDescription &&
+                      selectedDrink.catalogDescription !== selectedDrink.displayIngredients && (
+                        <p className="pt-1 text-xs leading-relaxed text-[#A7A092]">
+                          {selectedDrink.catalogDescription}
+                        </p>
+                      )}
+                  </div>
+                )}
+
+                {selectedDrink.allergyAlert && (
+                  <div className="flex items-start gap-2.5 border border-warning/40 bg-warning/10 p-3.5 text-xs text-alabaster-bright">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+                    <div>
+                      <span className="font-semibold text-warning uppercase tracking-wider text-[10px]">
+                        {copy.drinkAllergyLabel}
+                      </span>
+                      <p className="mt-0.5 text-[#E7E1D6]">{selectedDrink.allergyAlert}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-alabaster/12 bg-black/30 px-5 py-3.5 sm:px-6">
+                <span className="text-[11px] text-[#9C9689]">{copy.nfcNote}</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedDrink(null)}
+                  className="button-glass h-9 min-h-0 px-4 py-0 text-[11px] uppercase"
+                >
+                  {copy.drinkCloseLabel}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
