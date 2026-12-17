@@ -249,7 +249,7 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
                       loading="lazy"
                       draggable={false}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
                     <div
                       aria-hidden="true"
@@ -278,7 +278,7 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
                         {drink.name}
                       </h3>
 
-                      <p className="text-xs leading-relaxed text-limestone sm:text-[13px] sm:leading-relaxed">
+                      <p className="whitespace-pre-line text-xs leading-relaxed text-limestone sm:text-[13px] sm:leading-relaxed">
                         {drink.displayIngredients}
                       </p>
                     </div>
@@ -338,12 +338,12 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
               onClick={(e) => e.stopPropagation()}
               className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden border border-gold-accent/40 bg-[#07130F] shadow-2xl"
             >
-              <div className="relative h-56 w-full shrink-0 overflow-hidden bg-emerald-surface sm:h-68">
+              <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-emerald-surface">
                 <img
                   src={selectedDrink.imageUrl}
                   alt={selectedDrink.imageAlt}
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover object-center"
                 />
                 <div
                   aria-hidden="true"
@@ -404,12 +404,12 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
                         ? copy.drinkNotesTitle
                         : copy.drinkIngredientsTitle}
                     </p>
-                    <p className="text-sm leading-relaxed text-[#D7D1C5]">
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-[#D7D1C5]">
                       {selectedDrink.displayIngredients || selectedDrink.catalogDescription}
                     </p>
                     {selectedDrink.catalogDescription &&
                       selectedDrink.catalogDescription !== selectedDrink.displayIngredients && (
-                        <p className="pt-1 text-xs leading-relaxed text-[#A7A092]">
+                        <p className="whitespace-pre-line pt-1 text-xs leading-relaxed text-[#A7A092]">
                           {selectedDrink.catalogDescription}
                         </p>
                       )}
@@ -423,7 +423,7 @@ export function DrinkMenuPanel({ space, copy, onOpenVoucher }) {
                       <span className="font-semibold text-warning uppercase tracking-wider text-[10px]">
                         {copy.drinkAllergyLabel}
                       </span>
-                      <p className="mt-0.5 text-[#E7E1D6]">{selectedDrink.allergyAlert}</p>
+                      <p className="mt-0.5 whitespace-pre-line text-[#E7E1D6]">{selectedDrink.allergyAlert}</p>
                     </div>
                   </div>
                 )}
