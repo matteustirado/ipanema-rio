@@ -16,7 +16,6 @@ export function StageBackdrop({
   activeAct,
   videoUrl,
   mobileVideoUrl,
-  posterUrl,
   activeBackdrop,
   backdropAlt,
   hasSubView,
@@ -31,6 +30,7 @@ export function StageBackdrop({
   const [useDesktopFallbackOnMobile, setUseDesktopFallbackOnMobile] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [hasFirstFrame, setHasFirstFrame] = useState(false);
 
   const backdropZoom = useTransform(smoothProgress, [0, 0.5, 1], [1.02, 1.06, 1.03]);
 
@@ -46,6 +46,7 @@ export function StageBackdrop({
   useEffect(() => {
     setVideoFailed(false);
     setVideoLoaded(false);
+    setHasFirstFrame(false);
     hasPlayedInitialMobileRef.current = false;
   }, [activeVideoUrl]);
 
@@ -197,7 +198,7 @@ export function StageBackdrop({
       {shouldUseVideo ? (
         <motion.div
           style={isDesktopStage ? { scale: backdropZoom } : undefined}
-          className="absolute inset-0 h-full w-full"
+          className="absolute inset-0 h-full w-full bg-emerald-canvas"
         >
           <video
             key={activeVideoUrl}
@@ -207,17 +208,41 @@ export function StageBackdrop({
             preload="auto"
             disablePictureInPicture
             disableRemotePlayback
-            poster={posterUrl}
             onLoadedMetadata={(event) => {
               const video = event.currentTarget;
               video.pause();
               setVideoLoaded(true);
-              if (Number.isFinite(video.duration) && video.duration > 0) {
-                durationRef.current = video.duration;
-                onDurationChange?.(video.duration);
+
+              const dur =
+                Number.isFinite(video.duration) && video.duration > 0
+                  ? video.duration
+                  : durationRef.current;
+
+              durationRef.current = dur;
+              onDurationChange?.(dur);
+
+              if (isDesktopStage) {
+                const initialTarget = progressToVideoTime(
+                  smoothProgress.get(),
+                  dur,
+                  STAGE_ACTS
+                );
+                try {
+                  video.currentTime = Math.max(0.01, initialTarget);
+                } catch {
+                  return;
+                }
+              }
+
+              if (video.readyState >= 2) {
+                setHasFirstFrame(true);
               }
             }}
+            onLoadedData={() => setHasFirstFrame(true)}
+            onCanPlay={() => setHasFirstFrame(true)}
+            onSeeked={() => setHasFirstFrame(true)}
             onError={() => {
+              setHasFirstFrame(false);
               if (
                 !isDesktopStage &&
                 !useDesktopFallbackOnMobile &&
@@ -232,7 +257,9 @@ export function StageBackdrop({
               setVideoFailed(true);
               setVideoLoaded(false);
             }}
-            className="h-full w-full object-cover object-center"
+            className={`h-full w-full object-cover object-center transition-opacity duration-300 ${
+              hasFirstFrame ? 'opacity-100' : 'opacity-0'
+            }`}
           >
             <source src={activeVideoUrl} type="video/mp4" />
           </video>
