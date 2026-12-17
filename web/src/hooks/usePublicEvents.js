@@ -18,8 +18,14 @@ export function usePublicEvents() {
         return;
       }
 
+      if (scope === 'now_playing') {
+        queryClient.invalidateQueries({ queryKey: ['public-now-playing'] });
+        return;
+      }
+
       queryClient.invalidateQueries({ queryKey: ['public-site-data'] });
       queryClient.invalidateQueries({ queryKey: ['public-occupancy'] });
+      queryClient.invalidateQueries({ queryKey: ['public-now-playing'] });
       queryClient.invalidateQueries({ queryKey: ['public-news-list'] });
       queryClient.invalidateQueries({ queryKey: ['public-news-detail'] });
       queryClient.invalidateQueries({ queryKey: ['client-vouchers'] });
@@ -41,7 +47,7 @@ export function usePublicEvents() {
         const parsed = JSON.parse(event.data || '{}');
         if (parsed?.scope) scope = parsed.scope;
       } catch {
-        // mantém scope 'all'
+        scope = 'all';
       }
       invalidatePublicQueries(scope);
     };

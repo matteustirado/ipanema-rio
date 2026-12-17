@@ -28,6 +28,9 @@ export const TRANSLATIONS = {
       plural: 'homens aqui agora!',
       updatedPrefix: 'Atualizado às',
     },
+    nowPlaying: {
+      eyebrow: 'Tocando agora',
+    },
   },
   en: {
     nav: {
@@ -56,11 +59,14 @@ export const TRANSLATIONS = {
       plural: 'men here right now!',
       updatedPrefix: 'Updated at',
     },
+    nowPlaying: {
+      eyebrow: 'Now playing',
+    },
   },
   es: {
     nav: {
       ariaMain: 'Navegación principal',
-      ariaMobile: 'Navegação móvil',
+      ariaMobile: 'Navegación móvil',
       ariaLanguage: 'Seleccionar idioma',
       openMenu: 'Abrir menú de navegación',
       closeMenu: 'Cerrar menú',
@@ -83,6 +89,9 @@ export const TRANSLATIONS = {
       singular: 'hombre aquí ahora!',
       plural: 'hombres aquí ahora!',
       updatedPrefix: 'Actualizado a las',
+    },
+    nowPlaying: {
+      eyebrow: 'Sonando ahora',
     },
   },
 };

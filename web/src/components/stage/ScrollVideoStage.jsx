@@ -21,6 +21,7 @@ import { useUiStore } from '../../store/useUiStore';
 import { pickLocalized, useCopy, useLocale } from '../../i18n/useTranslation';
 import { HeroScene } from '../../scenes/hero/HeroScene';
 import { LiveOccupancyCard } from '../../scenes/hero/LiveOccupancyCard';
+import { LiveNowPlayingCard } from '../../scenes/hero/LiveNowPlayingCard';
 import { SpaceOverviewScene } from '../../scenes/spaces/SpaceOverviewScene';
 import { SpaceDetailScene } from '../../scenes/spaces/SpaceDetailScene';
 import { NewsFeedScene } from '../../scenes/news/NewsFeedScene';
@@ -696,8 +697,10 @@ export function ScrollVideoStage({
                   duration: prefersReducedMotion ? 0.12 : 0.28,
                   ease: [0.16, 1, 0.3, 1],
                 }}
+                className="flex flex-col items-start gap-2"
               >
                 <LiveOccupancyCard />
+                <LiveNowPlayingCard />
               </motion.div>
             )}
           </AnimatePresence>

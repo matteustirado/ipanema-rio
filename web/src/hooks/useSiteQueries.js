@@ -25,6 +25,18 @@ export function useOccupancy() {
   });
 }
 
+export function useNowPlaying() {
+  return useQuery({
+    queryKey: ['public-now-playing'],
+    queryFn: ({ signal }) => siteService.fetchNowPlaying({ signal }),
+    staleTime: 1000 * 15,
+    refetchInterval: 1000 * 30,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
+
 export function useNewsList(params) {
   return useQuery({
     queryKey: ['public-news-list', params],

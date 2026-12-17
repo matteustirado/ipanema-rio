@@ -16,6 +16,11 @@ export const siteService = {
     return data;
   },
 
+  async fetchNowPlaying({ signal } = {}) {
+    const { data } = await apiClient.get('/api/public/now-playing', { signal });
+    return data;
+  },
+
   async fetchNewsList({ category = 'todos', page = 1, limit = 12, signal } = {}) {
     const { data } = await apiClient.get('/api/public/posts', {
       params: { category, page, limit },
