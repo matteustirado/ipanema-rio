@@ -11,11 +11,11 @@ export const PRICING_COPY = {
     includedHeading: 'Incluso na entrada',
     includedItems: [
       'Acesso completo à sauna, cruising bar, boate e lounge',
-      'Armário individual com pulseira NFC',
-      'Enxoval de toalhas higienizadas e amenities',
+      'Armário individual e seguro',
+      'Toalhas e chinelos higienizados',
     ],
     mobileIncludedSummary:
-      'Sauna, cruising bar e boate · Armário NFC · Toalhas e amenities',
+      'Sauna, cruising bar e boate · Armário individual · Toalhas e chinelos',
     notesHeading: 'Observações',
     notes: [
       'Virada às 00h de Qua para Qui e Dom para Seg.',
@@ -66,11 +66,11 @@ export const PRICING_COPY = {
     includedHeading: 'Included with entry',
     includedItems: [
       'Full access to sauna, cruising bar, nightclub, and lounge',
-      'Personal locker with NFC wristband',
-      'Fresh sanitized towels and amenities',
+      'Private secure locker',
+      'Sanitized towels and flip-flops',
     ],
     mobileIncludedSummary:
-      'Sauna, cruising bar & club · NFC locker · Towels & amenities',
+      'Sauna, cruising bar & club · Secure locker · Towels & flip-flops',
     notesHeading: 'Notes',
     notes: [
       'Rate switches at 12:00 AM Wed→Thu and Sun→Mon.',
@@ -121,11 +121,11 @@ export const PRICING_COPY = {
     includedHeading: 'Incluido en la entrada',
     includedItems: [
       'Acceso completo a sauna, cruising bar, discoteca y lounge',
-      'Casillero individual con pulsera NFC',
-      'Toallas higienizadas y amenities',
+      'Casillero individual y seguro',
+      'Toallas y chanclas higienizadas',
     ],
     mobileIncludedSummary:
-      'Sauna, cruising bar y discoteca · Casillero NFC · Toallas y amenities',
+      'Sauna, cruising bar y discoteca · Casillero seguro · Toallas y chanclas',
     notesHeading: 'Observaciones',
     notes: [
       'Cambio a las 00:00 de Mié a Jue y de Dom a Lun.',
