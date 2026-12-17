@@ -60,6 +60,27 @@ function findVerticalScrollableAncestor(target, boundaryEl) {
   return null;
 }
 
+function findHorizontalScrollableAncestor(target, boundaryEl) {
+  let node = target instanceof Element ? target : null;
+
+  while (node && node !== document.body) {
+    const style = window.getComputedStyle(node);
+    const overflowX = style.overflowX;
+    const isScrollableX =
+      (overflowX === 'auto' || overflowX === 'scroll') &&
+      node.scrollWidth > node.clientWidth + 4;
+
+    if (isScrollableX) {
+      return node;
+    }
+
+    if (node === boundaryEl) break;
+    node = node.parentElement;
+  }
+
+  return null;
+}
+
 function ActBaseScene({ act, onOpenPost }) {
   if (act.id === 'inicio') {
     return <HeroScene act={act} isActive />;
@@ -128,6 +149,7 @@ export function ScrollVideoStage({
   const durationRef = useRef(STAGE_VIDEO_DURATION_SEC);
   const hasSubViewRef = useRef(false);
   const touchGestureRef = useRef(null);
+  const touchLockRef = useRef(null);
   const lastMobileNavRef = useRef(0);
 
   const [videoDuration, setVideoDuration] = useState(STAGE_VIDEO_DURATION_SEC);
@@ -153,6 +175,106 @@ export function ScrollVideoStage({
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
+
+  useEffect(() => {
+    if (isDesktopStage) return undefined;
+
+    const html = document.documentElement;
+    const body = document.body;
+    window.scrollTo(0, 0);
+    html.classList.add('mobile-stage-lock');
+    body.classList.add('mobile-stage-lock');
+
+    return () => {
+      html.classList.remove('mobile-stage-lock');
+      body.classList.remove('mobile-stage-lock');
+    };
+  }, [isDesktopStage]);
+
+  useEffect(() => {
+    if (isDesktopStage) return undefined;
+    const stageEl = stageRef.current;
+    if (!stageEl) return undefined;
+
+    const onTouchStart = (event) => {
+      if (event.touches.length !== 1) {
+        touchLockRef.current = null;
+        return;
+      }
+
+      const targetEl = event.target instanceof Element ? event.target : null;
+      if (targetEl?.closest('input, select')) {
+        touchLockRef.current = null;
+        return;
+      }
+
+      const touch = event.touches[0];
+      touchLockRef.current = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        lastY: touch.clientY,
+        scrollYEl: findVerticalScrollableAncestor(event.target, stageEl),
+        scrollXEl: findHorizontalScrollableAncestor(event.target, stageEl),
+      };
+    };
+
+    const onTouchMove = (event) => {
+      const lock = touchLockRef.current;
+      if (!lock || event.touches.length !== 1) return;
+
+      const touch = event.touches[0];
+      const deltaX = touch.clientX - lock.startX;
+      const deltaY = touch.clientY - lock.startY;
+      const stepY = touch.clientY - lock.lastY;
+      lock.lastY = touch.clientY;
+
+      if (Math.abs(deltaX) < 4 && Math.abs(deltaY) < 4) return;
+
+      if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        const scrollX = lock.scrollXEl;
+        if (scrollX) {
+          const canScrollRight =
+            deltaX < 0 &&
+            scrollX.scrollLeft + scrollX.clientWidth < scrollX.scrollWidth - 1;
+          const canScrollLeft = deltaX > 0 && scrollX.scrollLeft > 1;
+          if (canScrollRight || canScrollLeft) return;
+        }
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+
+      const scrollY = lock.scrollYEl;
+      if (!scrollY) {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+
+      const atTop = scrollY.scrollTop <= 0;
+      const atBottom =
+        scrollY.scrollTop + scrollY.clientHeight >= scrollY.scrollHeight - 1;
+
+      if ((atTop && stepY > 0) || (atBottom && stepY < 0)) {
+        if (event.cancelable) event.preventDefault();
+      }
+    };
+
+    const onTouchEnd = () => {
+      touchLockRef.current = null;
+    };
+
+    stageEl.addEventListener('touchstart', onTouchStart, { passive: true });
+    stageEl.addEventListener('touchmove', onTouchMove, { passive: false });
+    stageEl.addEventListener('touchend', onTouchEnd, { passive: true });
+    stageEl.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    return () => {
+      stageEl.removeEventListener('touchstart', onTouchStart);
+      stageEl.removeEventListener('touchmove', onTouchMove);
+      stageEl.removeEventListener('touchend', onTouchEnd);
+      stageEl.removeEventListener('touchcancel', onTouchEnd);
+      touchLockRef.current = null;
+    };
+  }, [isDesktopStage, stageRef]);
 
   const { scrollYProgress } = useScroll({
     target: stageRef,
@@ -536,7 +658,7 @@ export function ScrollVideoStage({
       className={
         isDesktopStage
           ? 'relative h-[680svh] w-full bg-emerald-canvas'
-          : 'relative h-dvh w-full overflow-hidden overscroll-y-none bg-emerald-canvas'
+          : 'fixed inset-0 h-full w-full overflow-hidden overscroll-none bg-emerald-canvas'
       }
     >
       <div
