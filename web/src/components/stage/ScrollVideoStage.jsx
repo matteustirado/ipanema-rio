@@ -13,6 +13,7 @@ import {
   SPACE_TO_ACT_ID,
   STAGE_ACTS,
   STAGE_LOCAL_MEDIA,
+  STAGE_VIDEO_DURATION_SEC,
 } from '../../config/stageActs';
 import { progressToVideoTime, resolveActiveAct } from '../../utils/stageLogic';
 import { useSiteData } from '../../hooks/useSiteQueries';
@@ -124,12 +125,12 @@ export function ScrollVideoStage({
   const stageContentRef = useRef(null);
   const autoTourRef = useRef(false);
   const autoTourRafRef = useRef(null);
-  const durationRef = useRef(32);
+  const durationRef = useRef(STAGE_VIDEO_DURATION_SEC);
   const hasSubViewRef = useRef(false);
   const touchGestureRef = useRef(null);
   const lastMobileNavRef = useRef(0);
 
-  const [videoDuration, setVideoDuration] = useState(32);
+  const [videoDuration, setVideoDuration] = useState(STAGE_VIDEO_DURATION_SEC);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [displayTime, setDisplayTime] = useState(0);
   const [desktopActId, setDesktopActId] = useState(STAGE_ACTS[0].id);
@@ -176,7 +177,7 @@ export function ScrollVideoStage({
       setDesktopActId((prev) => (prev === nextAct.id ? prev : nextAct.id));
     }
 
-    const nextSec = progressToVideoTime(clamped, durationRef.current);
+    const nextSec = progressToVideoTime(clamped, durationRef.current, STAGE_ACTS);
     setDisplayTime((prev) => (Math.abs(prev - nextSec) >= 0.25 ? nextSec : prev));
   });
 
@@ -287,7 +288,8 @@ export function ScrollVideoStage({
     setIsAutoTouring(true);
 
     let lastTs = performance.now();
-    const pixelsPerSecond = maxScroll / 26;
+    const tourSeconds = Math.max(24, durationRef.current || STAGE_VIDEO_DURATION_SEC);
+    const pixelsPerSecond = maxScroll / tourSeconds;
 
     const step = (now) => {
       if (!autoTourRef.current) return;
@@ -548,7 +550,9 @@ export function ScrollVideoStage({
           smoothProgress={smoothProgress}
           isDesktopStage={isDesktopStage}
           prefersReducedMotion={prefersReducedMotion}
+          activeAct={activeAct}
           videoUrl={STAGE_LOCAL_MEDIA.videoUrl}
+          mobileVideoUrl={STAGE_LOCAL_MEDIA.mobileVideoUrl}
           posterUrl={posterUrl}
           activeBackdrop={activeBackdrop}
           backdropAlt={copy.backdropAlt}

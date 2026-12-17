@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useTransform } from 'framer-motion';
-import { progressToVideoTime } from '../../utils/stageLogic';
+import {
+  STAGE_ACTS,
+  STAGE_VIDEO_DURATION_SEC,
+} from '../../config/stageActs';
+import {
+  progressToVideoTime,
+  resolveActVideoTime,
+} from '../../utils/stageLogic';
 
 export function StageBackdrop({
   smoothProgress,
   isDesktopStage,
   prefersReducedMotion,
+  activeAct,
   videoUrl,
+  mobileVideoUrl,
   posterUrl,
   activeBackdrop,
   backdropAlt,
@@ -16,22 +25,42 @@ export function StageBackdrop({
   onVideoReadyChange,
 }) {
   const videoRef = useRef(null);
-  const durationRef = useRef(32);
+  const durationRef = useRef(STAGE_VIDEO_DURATION_SEC);
+  const hasPlayedInitialMobileRef = useRef(false);
 
+  const [useDesktopFallbackOnMobile, setUseDesktopFallbackOnMobile] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
 
   const backdropZoom = useTransform(smoothProgress, [0, 0.5, 1], [1.02, 1.06, 1.03]);
 
+  const activeVideoUrl = isDesktopStage
+    ? videoUrl
+    : useDesktopFallbackOnMobile
+      ? videoUrl
+      : mobileVideoUrl || videoUrl;
+
   const shouldUseVideo =
-    isDesktopStage && !prefersReducedMotion && Boolean(videoUrl) && !videoFailed;
+    !prefersReducedMotion && Boolean(activeVideoUrl) && !videoFailed;
+
+  useEffect(() => {
+    setVideoFailed(false);
+    setVideoLoaded(false);
+    hasPlayedInitialMobileRef.current = false;
+  }, [activeVideoUrl]);
+
+  useEffect(() => {
+    if (isDesktopStage) {
+      setUseDesktopFallbackOnMobile(false);
+    }
+  }, [isDesktopStage]);
 
   useEffect(() => {
     onVideoReadyChange?.(shouldUseVideo && videoLoaded);
   }, [shouldUseVideo, videoLoaded, onVideoReadyChange]);
 
   useEffect(() => {
-    if (!shouldUseVideo) return undefined;
+    if (!shouldUseVideo || !isDesktopStage) return undefined;
 
     let rafId = 0;
     const tick = () => {
@@ -41,7 +70,7 @@ export function StageBackdrop({
           Number.isFinite(video.duration) && video.duration > 0
             ? video.duration
             : durationRef.current;
-        const target = progressToVideoTime(smoothProgress.get(), dur);
+        const target = progressToVideoTime(smoothProgress.get(), dur, STAGE_ACTS);
 
         if (!video.seeking && Math.abs(video.currentTime - target) > 0.03) {
           try {
@@ -56,20 +85,128 @@ export function StageBackdrop({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [shouldUseVideo, smoothProgress]);
+  }, [shouldUseVideo, isDesktopStage, smoothProgress]);
+
+  useEffect(() => {
+    if (!shouldUseVideo || isDesktopStage || !videoLoaded || !activeAct) {
+      return undefined;
+    }
+
+    const video = videoRef.current;
+    if (!video || video.readyState < 1) return undefined;
+
+    const dur =
+      Number.isFinite(video.duration) && video.duration > 0
+        ? video.duration
+        : durationRef.current;
+    const targetSec = resolveActVideoTime(activeAct, dur, STAGE_ACTS);
+
+    let rafId = 0;
+    let cancelled = false;
+
+    const stopAtTarget = () => {
+      if (cancelled) return;
+      if (video.currentTime >= targetSec - 0.04 || video.ended) {
+        video.pause();
+        video.playbackRate = 1;
+        return;
+      }
+      rafId = window.requestAnimationFrame(stopAtTarget);
+    };
+
+    const startPlaybackToTarget = (rate) => {
+      video.playbackRate = rate;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (!cancelled) {
+              rafId = window.requestAnimationFrame(stopAtTarget);
+            }
+          })
+          .catch(() => {
+            if (cancelled) return;
+            video.pause();
+            video.playbackRate = 1;
+            try {
+              video.currentTime = targetSec;
+            } catch {
+              return;
+            }
+          });
+      } else {
+        rafId = window.requestAnimationFrame(stopAtTarget);
+      }
+    };
+
+    if (!hasPlayedInitialMobileRef.current) {
+      hasPlayedInitialMobileRef.current = true;
+      if (activeAct.id === 'inicio') {
+        try {
+          video.currentTime = 0;
+        } catch {
+          return undefined;
+        }
+        startPlaybackToTarget(1);
+      } else {
+        try {
+          video.currentTime = Math.max(0, targetSec - 2);
+        } catch {
+          return undefined;
+        }
+        startPlaybackToTarget(1.25);
+      }
+    } else {
+      const current = video.currentTime;
+      const diff = targetSec - current;
+
+      if (Math.abs(diff) <= 0.15) {
+        video.pause();
+        video.playbackRate = 1;
+      } else if (diff > 0) {
+        if (diff > 7) {
+          try {
+            video.currentTime = Math.max(0, targetSec - 5);
+          } catch {
+            return undefined;
+          }
+        }
+        startPlaybackToTarget(diff > 4 ? 1.85 : 1.35);
+      } else {
+        const rewindStart =
+          activeAct.id === 'inicio' ? 0 : Math.max(0, targetSec - 2);
+        try {
+          video.currentTime = rewindStart;
+        } catch {
+          return undefined;
+        }
+        startPlaybackToTarget(1.25);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      video.pause();
+      video.playbackRate = 1;
+    };
+  }, [shouldUseVideo, isDesktopStage, videoLoaded, activeAct]);
 
   return (
     <>
       {shouldUseVideo ? (
         <motion.div
-          style={{ scale: backdropZoom }}
+          style={isDesktopStage ? { scale: backdropZoom } : undefined}
           className="absolute inset-0 h-full w-full"
         >
           <video
+            key={activeVideoUrl}
             ref={videoRef}
             muted
             playsInline
             preload="auto"
+            disablePictureInPicture
+            disableRemotePlayback
             poster={posterUrl}
             onLoadedMetadata={(event) => {
               const video = event.currentTarget;
@@ -81,12 +218,23 @@ export function StageBackdrop({
               }
             }}
             onError={() => {
+              if (
+                !isDesktopStage &&
+                !useDesktopFallbackOnMobile &&
+                mobileVideoUrl &&
+                videoUrl &&
+                mobileVideoUrl !== videoUrl
+              ) {
+                setUseDesktopFallbackOnMobile(true);
+                setVideoLoaded(false);
+                return;
+              }
               setVideoFailed(true);
               setVideoLoaded(false);
             }}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-center"
           >
-            <source src={videoUrl} type="video/mp4" />
+            <source src={activeVideoUrl} type="video/mp4" />
           </video>
         </motion.div>
       ) : (
@@ -113,7 +261,7 @@ export function StageBackdrop({
                 duration: prefersReducedMotion ? 0.12 : 0.3,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover object-center"
             />
           </AnimatePresence>
         </motion.div>

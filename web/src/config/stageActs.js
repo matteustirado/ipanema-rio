@@ -5,6 +5,8 @@ const MEDIA_BASE = String(import.meta.env.VITE_MEDIA_URL || '')
 const resolveSiteAsset = (path) =>
   MEDIA_BASE ? `${MEDIA_BASE}/site${path}` : `/assets${path}`;
 
+export const STAGE_VIDEO_DURATION_SEC = 33;
+
 export const STAGE_ACTS = [
   {
     id: 'inicio',
@@ -13,8 +15,12 @@ export const STAGE_ACTS = [
     number: '01',
     navLabel: 'Início',
     startProgress: 0,
-    endProgress: 0.14,
+    endProgress: 0.15,
     jumpProgress: 0,
+    videoStartSec: 0,
+    videoEndSec: 8,
+    videoJumpSec: 0,
+    mobileJumpSec: 5,
   },
   {
     id: 'space-1',
@@ -23,9 +29,13 @@ export const STAGE_ACTS = [
     number: '02',
     navLabel: 'Saunas & Piscina',
     roomId: 'space-1',
-    startProgress: 0.14,
-    endProgress: 0.28,
-    jumpProgress: 0.2,
+    startProgress: 0.15,
+    endProgress: 0.33,
+    jumpProgress: 0.21,
+    videoStartSec: 8,
+    videoEndSec: 18.5,
+    videoJumpSec: 11.5,
+    mobileJumpSec: 11.5,
   },
   {
     id: 'space-2',
@@ -34,9 +44,13 @@ export const STAGE_ACTS = [
     number: '03',
     navLabel: 'Lounge & Bar',
     roomId: 'space-2',
-    startProgress: 0.28,
-    endProgress: 0.42,
-    jumpProgress: 0.34,
+    startProgress: 0.33,
+    endProgress: 0.5,
+    jumpProgress: 0.4,
+    videoStartSec: 18.5,
+    videoEndSec: 26.5,
+    videoJumpSec: 21.8,
+    mobileJumpSec: 21.5,
   },
   {
     id: 'drinks',
@@ -45,9 +59,13 @@ export const STAGE_ACTS = [
     number: '04',
     navLabel: 'Nossos Drinks',
     roomId: 'drinks',
-    startProgress: 0.42,
-    endProgress: 0.56,
-    jumpProgress: 0.48,
+    startProgress: 0.5,
+    endProgress: 0.64,
+    jumpProgress: 0.56,
+    videoStartSec: 26.5,
+    videoEndSec: 30,
+    videoJumpSec: 28,
+    mobileJumpSec: 28.2,
   },
   {
     id: 'novidades',
@@ -55,9 +73,13 @@ export const STAGE_ACTS = [
     navTab: 'novidades',
     number: '05',
     navLabel: 'Novidades',
-    startProgress: 0.56,
-    endProgress: 0.72,
-    jumpProgress: 0.64,
+    startProgress: 0.64,
+    endProgress: 0.76,
+    jumpProgress: 0.7,
+    videoStartSec: 30,
+    videoEndSec: 31,
+    videoJumpSec: 30.5,
+    mobileJumpSec: 30.5,
   },
   {
     id: 'contato',
@@ -65,9 +87,13 @@ export const STAGE_ACTS = [
     navTab: 'contato',
     number: '06',
     navLabel: 'Contato',
-    startProgress: 0.72,
-    endProgress: 0.86,
-    jumpProgress: 0.79,
+    startProgress: 0.76,
+    endProgress: 0.88,
+    jumpProgress: 0.82,
+    videoStartSec: 31,
+    videoEndSec: 32,
+    videoJumpSec: 31.5,
+    mobileJumpSec: 31.5,
   },
   {
     id: 'como-chegar',
@@ -75,9 +101,13 @@ export const STAGE_ACTS = [
     navTab: 'como-chegar',
     number: '07',
     navLabel: 'Como Chegar',
-    startProgress: 0.86,
+    startProgress: 0.88,
     endProgress: 1,
     jumpProgress: 1,
+    videoStartSec: 32,
+    videoEndSec: 33,
+    videoJumpSec: 32.8,
+    mobileJumpSec: 32.8,
   },
 ];
 
@@ -93,6 +123,7 @@ const defaultPosterUrl = resolveSiteAsset('/wallpaper/age-gate-bg.webp');
 
 export const STAGE_LOCAL_MEDIA = {
   videoUrl: resolveSiteAsset('/video/stage-tour.mp4'),
+  mobileVideoUrl: resolveSiteAsset('/video/stage-tour-mobile.mp4'),
   posterUrl: defaultPosterUrl,
   actBackdrops: {
     inicio: defaultPosterUrl,
