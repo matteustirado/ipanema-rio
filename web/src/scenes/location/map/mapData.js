@@ -107,11 +107,13 @@ export const SAND_FOOTPRINTS = [
 const LANDMARKS_BASE = [
   {
     id: 'club',
+    distance: '500 m',
     x: 418,
     y: 62,
+    originX: 418,
+    originY: 368,
     primary: true,
-    routePath: null,
-    distance: null,
+    routePath: 'M 418 368 L 418 62',
   },
   {
     id: 'metro-nsp',
@@ -155,8 +157,8 @@ const LANDMARK_COPY = {
       shortLabel: 'Clube',
       label: 'Ipanema Men’s Club',
       detail: 'Rua Farme de Amoedo, 118 · Ipanema, Rio de Janeiro',
-      hint: 'Selecione uma referência acima para ver o trajeto a pé.',
-      duration: null,
+      hint: 'No caminho da Praia de Ipanema, seu novo ponto de encontro',
+      duration: '6 min a pé',
     },
     'metro-nsp': {
       shortLabel: 'N. S. da Paz',
@@ -194,8 +196,8 @@ const LANDMARK_COPY = {
       shortLabel: 'Club',
       label: 'Ipanema Men’s Club',
       detail: '118 Farme de Amoedo St. · Ipanema, Rio de Janeiro',
-      hint: 'Select a landmark above to view the walking route.',
-      duration: null,
+      hint: 'On the way from Ipanema Beach, your new meeting point',
+      duration: '6 min walk',
     },
     'metro-nsp': {
       shortLabel: 'N. S. da Paz',
@@ -233,8 +235,8 @@ const LANDMARK_COPY = {
       shortLabel: 'Club',
       label: 'Ipanema Men’s Club',
       detail: 'Calle Farme de Amoedo, 118 · Ipanema, Río de Janeiro',
-      hint: 'Selecciona una referencia arriba para ver el recorrido a pie.',
-      duration: null,
+      hint: 'Camino a la Playa de Ipanema, tu nuevo punto de encuentro',
+      duration: '6 min a pie',
     },
     'metro-nsp': {
       shortLabel: 'N. S. da Paz',

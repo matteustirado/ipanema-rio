@@ -14,7 +14,7 @@ export const MapLegendBar = memo(function MapLegendBar({
     : activeLandmark.scheduleLabel || null;
 
   return (
-    <div className="mt-1 flex h-22.5 flex-col justify-start gap-1 overflow-hidden border-t border-alabaster/10 pt-2 sm:mt-1.5 sm:h-26 sm:gap-2 sm:pt-2.5">
+    <div className="mt-1 flex h-28 flex-col justify-start gap-1 overflow-hidden border-t border-alabaster/10 pt-2 sm:mt-1.5 sm:h-30 sm:gap-2 sm:pt-2.5">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <p className="truncate text-[10px] font-medium tracking-[0.18em] text-gold-soft uppercase">
           {activeLandmark.label}
@@ -61,7 +61,11 @@ export const MapLegendBar = memo(function MapLegendBar({
           </div>
         )}
 
-        <p className="line-clamp-2 text-[11px] leading-snug text-[#C8C1B4] sm:text-xs sm:leading-relaxed">
+        <p
+          className={`${
+            activeLandmark.hint ? 'truncate' : 'line-clamp-2'
+          } text-[11px] leading-snug text-[#C8C1B4] sm:text-xs sm:leading-relaxed`}
+        >
           {activeLandmark.detail}
         </p>
 
