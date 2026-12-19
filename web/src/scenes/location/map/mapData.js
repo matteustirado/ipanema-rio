@@ -111,9 +111,9 @@ const LANDMARKS_BASE = [
     x: 418,
     y: 62,
     originX: 418,
-    originY: 368,
+    originY: 351,
     primary: true,
-    routePath: 'M 418 368 L 418 62',
+    routePath: 'M 418 351 L 418 62',
   },
   {
     id: 'metro-nsp',

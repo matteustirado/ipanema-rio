@@ -10,7 +10,7 @@ import { MapBeachLayer } from './map/MapBeachLayer';
 import { MapTrafficLayer } from './map/MapTrafficLayer';
 import { MapWeatherLayer } from './map/MapWeatherLayer';
 import { MapLabelsLayer } from './map/MapLabelsLayer';
-import { MapLandmarksLayer } from './map/MapLandmarksLayer';
+import { MapLandmarksLayer, MapRouteLayer } from './map/MapLandmarksLayer';
 import { MapLegendBar } from './map/MapLegendBar';
 
 export function IpanemaCustomMap({
@@ -94,6 +94,7 @@ export function IpanemaCustomMap({
             isCold={isCold}
             isActive={isActive}
           />
+          <MapRouteLayer activeLandmark={activeLandmark} />
           <MapTrafficLayer isDaytime={isDaytime} isActive={isActive} />
           <MapWeatherLayer
             isDaytime={isDaytime}
