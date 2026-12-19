@@ -139,14 +139,6 @@ export const MapLandmarksLayer = memo(function MapLandmarksLayer({
                       fill="#C9A86A"
                     />
                   </g>
-                  <circle
-                    cx={item.originX}
-                    cy={item.originY}
-                    r="2.2"
-                    fill="#2E7D52"
-                    stroke="#050C09"
-                    strokeWidth="1"
-                  />
                 </g>
               )}
 
