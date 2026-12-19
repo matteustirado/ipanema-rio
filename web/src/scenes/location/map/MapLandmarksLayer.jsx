@@ -91,14 +91,14 @@ export const MapLandmarksLayer = memo(function MapLandmarksLayer({
         const isSelected = activeLandmark.id === item.id;
 
         if (item.primary) {
-          const showBeachFlag =
+          const showBeachOrigin =
             isSelected &&
             typeof item.originX === 'number' &&
             typeof item.originY === 'number';
 
           return (
             <g key={item.id}>
-              {showBeachFlag && (
+              {showBeachOrigin && (
                 <g
                   role="button"
                   tabIndex={isActive ? 0 : -1}
@@ -107,38 +107,14 @@ export const MapLandmarksLayer = memo(function MapLandmarksLayer({
                   onKeyDown={(event) => handlePinKeyDown(event, item.id)}
                   className="cursor-pointer focus:outline-none"
                 >
-                  <ellipse
-                    cx={item.originX + 3.5}
-                    cy={item.originY + 0.8}
-                    rx="6.5"
-                    ry="2"
-                    fill="#050C09"
-                    fillOpacity="0.38"
+                  <circle
+                    cx={item.originX}
+                    cy={item.originY}
+                    r="4.2"
+                    fill="#2E7D52"
+                    stroke="#050C09"
+                    strokeWidth="1.5"
                   />
-                  <g transform={`rotate(22 ${item.originX} ${item.originY})`}>
-                    <line
-                      x1={item.originX}
-                      y1={item.originY}
-                      x2={item.originX}
-                      y2={item.originY - 20}
-                      stroke="#D7D1C5"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                    />
-                    <polygon
-                      points={`${item.originX + 0.6},${item.originY - 19.8} ${item.originX + 16.5},${item.originY - 14.8} ${item.originX + 0.6},${item.originY - 9.6}`}
-                      fill="#2E7D52"
-                      stroke="#1B4D32"
-                      strokeWidth="0.85"
-                      strokeLinejoin="round"
-                    />
-                    <circle
-                      cx={item.originX}
-                      cy={item.originY - 20.5}
-                      r="1.2"
-                      fill="#C9A86A"
-                    />
-                  </g>
                 </g>
               )}
 
